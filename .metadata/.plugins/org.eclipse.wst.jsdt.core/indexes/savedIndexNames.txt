@@ -1,0 +1,8 @@
+INDEX VERSION 1.4+D:\web_abcnew\.metadata\.plugins\org.eclipse.wst.jsdt.core\indexes
+527153747.index
+850122580.index
+3435471107.index
+2416999151.index
+4209327990.index
+2151806704.index
+232772645.index

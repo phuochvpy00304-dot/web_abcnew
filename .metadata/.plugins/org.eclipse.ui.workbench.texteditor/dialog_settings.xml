@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="hasShownOverlayPopupBefore" value="true"/>
+	<section name="java.lang.Class">
+		<item key="replaceBarOpen" value="true"/>
+		<list key="findhistory">
+			<item value="submitNews"/>
+			<item value="deleteNews"/>
+			<item value="canEdit"/>
+			<item value="doGet"/>
+			<item value="updateNews"/>
+			<item value="doPost"/>
+			<item value="showEditForm"/>
+			<item value="getNewsById"/>
+			<item value="NewsDAO.getApprovedNews"/>
+			<item value="action"/>
+			<item value="handleSubmitNews"/>
+			<item value="&lt;div class=&quot;col-lg-8&quot;&gt;"/>
+			<item value=" &lt;div class=&quot;col-lg-4&quot;"/>
+			<item value="empty approvedNews"/>
+			<item value="approvedNews"/>
+		</list>
+	</section>
+</section>

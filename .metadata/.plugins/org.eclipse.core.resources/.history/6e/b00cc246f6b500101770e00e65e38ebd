@@ -1,0 +1,206 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.sql.*" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Emergency Fix - ABC News</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .error { color: red; }
+        .success { color: green; }
+        .info { color: blue; }
+        .button { padding: 10px 20px; background: #dc3545; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🚨 Emergency Fix for Reader Pages</h1>
+    
+    <%
+    String action = request.getParameter("action");
+    
+    if ("emergency_fix".equals(action)) {
+        out.println("<div class='section'>");
+        out.println("<h2>Running Emergency Fix...</h2>");
+        
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            
+            // 1. Check and create basic structure
+            out.println("<p class='info'>Step 1: Checking database structure...</p>");
+            
+            // Ensure categories exist
+            String catSql = "IF NOT EXISTS (SELECT 1 FROM categories WHERE active = 1) " +
+                           "BEGIN " +
+                           "INSERT INTO categories (category_name, description, created_at, active) VALUES " +
+                           "('Thời sự', 'Tin tức thời sự', GETDATE(), 1), " +
+                           "('Thế giới', 'Tin tức quốc tế', GETDATE(), 1), " +
+                           "('Kinh tế', 'Tin tức kinh tế', GETDATE(), 1), " +
+                           "('Thể thao', 'Tin tức thể thao', GETDATE(), 1), " +
+                           "('Công nghệ', 'Tin tức công nghệ', GETDATE(), 1) " +
+                           "END";
+            
+            try (PreparedStatement stmt = conn.prepareStatement(catSql)) {
+                stmt.executeUpdate();
+                out.println("<p class='success'>✓ Categories ensured</p>");
+            }
+            
+            // Ensure user exists
+            String userSql = "IF NOT EXISTS (SELECT 1 FROM users WHERE role IN ('ADMIN', 'REPORTER')) " +
+                            "BEGIN " +
+                            "INSERT INTO users (username, password, email, full_name, role, active, created_at) " +
+                            "VALUES ('admin', 'admin123', 'admin@abcnews.com', 'System Admin', 'ADMIN', 1, GETDATE()) " +
+                            "END";
+            
+            try (PreparedStatement stmt = conn.prepareStatement(userSql)) {
+                stmt.executeUpdate();
+                out.println("<p class='success'>✓ Admin user ensured</p>");
+            }
+            
+            // 2. Create emergency news if none exist
+            out.println("<p class='info'>Step 2: Creating emergency news data...</p>");
+            
+            String checkNewsSql = "SELECT COUNT(*) FROM news WHERE status = 'APPROVED' AND published = 1";
+            int newsCount = 0;
+            try (PreparedStatement stmt = conn.prepareStatement(checkNewsSql);
+                 ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    newsCount = rs.getInt(1);
+                }
+            }
+            
+            if (newsCount < 5) {
+                // Get user and category IDs
+                int userId = 1, catId = 1;
+                
+                String getUserSql = "SELECT TOP 1 user_id FROM users WHERE role IN ('ADMIN', 'REPORTER')";
+                try (PreparedStatement stmt = conn.prepareStatement(getUserSql);
+                     ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        userId = rs.getInt(1);
+                    }
+                }
+                
+                String getCatSql = "SELECT TOP 1 category_id FROM categories WHERE active = 1";
+                try (PreparedStatement stmt = conn.prepareStatement(getCatSql);
+                     ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        catId = rs.getInt(1);
+                    }
+                }
+                
+                // Create emergency news
+                String emergencyNewsSql = "INSERT INTO news (title, content, summary, image_url, category_id, author_id, " +
+                                        "created_at, updated_at, published, view_count, is_featured, status) VALUES " +
+                                        "(?, ?, ?, '/images/default.jpg', ?, ?, GETDATE(), GETDATE(), 1, ?, ?, 'APPROVED')";
+                
+                String[] emergencyNews = {
+                    "Tin tức khẩn cấp số 1|Nội dung tin tức khẩn cấp đầu tiên để test hệ thống|Tóm tắt tin khẩn cấp 1|50|1",
+                    "Tin nổi bật hôm nay|Đây là tin nổi bật được tạo tự động để test|Tóm tắt tin nổi bật|75|1",
+                    "Cập nhật mới nhất|Tin tức cập nhật mới nhất trong hệ thống|Tóm tắt cập nhật|30|0",
+                    "Tin phổ biến|Tin tức được xem nhiều nhất|Tóm tắt tin phổ biến|100|0",
+                    "Tin thường|Tin tức thường ngày|Tóm tắt tin thường|25|0",
+                    "Tin nổi bật khác|Một tin nổi bật khác|Tóm tắt nổi bật khác|60|1",
+                    "Tin mới|Tin tức mới được đăng|Tóm tắt tin mới|40|0",
+                    "Tin hot|Tin tức hot nhất|Tóm tắt tin hot|80|0"
+                };
+                
+                try (PreparedStatement stmt = conn.prepareStatement(emergencyNewsSql)) {
+                    for (String newsData : emergencyNews) {
+                        String[] parts = newsData.split("\\|");
+                        stmt.setString(1, parts[0]);
+                        stmt.setString(2, parts[1]);
+                        stmt.setString(3, parts[2]);
+                        stmt.setInt(4, catId);
+                        stmt.setInt(5, userId);
+                        stmt.setInt(6, Integer.parseInt(parts[3])); // view count
+                        stmt.setBoolean(7, "1".equals(parts[4])); // is_featured
+                        stmt.executeUpdate();
+                    }
+                }
+                
+                out.println("<p class='success'>✓ Created " + emergencyNews.length + " emergency news articles</p>");
+            } else {
+                out.println("<p class='success'>✓ Sufficient news already exists (" + newsCount + ")</p>");
+            }
+            
+            // 3. Test the controllers
+            out.println("<p class='info'>Step 3: Testing controllers...</p>");
+            
+            try {
+                NewsDAO newsDAO = new NewsDAO();
+                CategoryDAO categoryDAO = new CategoryDAO();
+                
+                List<News> latest = newsDAO.getLatestNews(5);
+                List<News> featured = newsDAO.getFeaturedNews();
+                List<News> popular = newsDAO.getMostViewedNews(5);
+                List<Category> categories = categoryDAO.getAllCategories();
+                
+                out.println("<p class='success'>✓ Latest news: " + latest.size() + " items</p>");
+                out.println("<p class='success'>✓ Featured news: " + featured.size() + " items</p>");
+                out.println("<p class='success'>✓ Popular news: " + popular.size() + " items</p>");
+                out.println("<p class='success'>✓ Categories: " + categories.size() + " items</p>");
+                
+                if (latest.size() > 0 && featured.size() > 0 && popular.size() > 0 && categories.size() > 0) {
+                    out.println("<h3 class='success'>🎉 EMERGENCY FIX COMPLETED SUCCESSFULLY!</h3>");
+                    out.println("<p class='info'>All reader pages should now work. Test them:</p>");
+                    out.println("<ul>");
+                    out.println("<li><a href='" + request.getContextPath() + "/reader/latest' target='_blank'>Latest News</a></li>");
+                    out.println("<li><a href='" + request.getContextPath() + "/reader/featured' target='_blank'>Featured News</a></li>");
+                    out.println("<li><a href='" + request.getContextPath() + "/reader/popular' target='_blank'>Popular News</a></li>");
+                    out.println("<li><a href='" + request.getContextPath() + "/reader/category?id=" + categories.get(0).getCategoryId() + "' target='_blank'>Category News</a></li>");
+                    out.println("</ul>");
+                } else {
+                    out.println("<p class='error'>❌ Some issues still remain. Check the debug page.</p>");
+                }
+                
+            } catch (Exception e) {
+                out.println("<p class='error'>❌ Controller test failed: " + e.getMessage() + "</p>");
+                e.printStackTrace();
+            }
+            
+        } catch (Exception e) {
+            out.println("<p class='error'>❌ Emergency fix failed: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+        
+        out.println("</div>");
+    } else {
+    %>
+    
+    <div class="section">
+        <h2>🚨 Emergency Situation Detected</h2>
+        <p>Reader pages are returning 500 errors. This emergency fix will:</p>
+        <ul>
+            <li>✅ Ensure database has required categories</li>
+            <li>✅ Create admin user if missing</li>
+            <li>✅ Create emergency news articles with proper status</li>
+            <li>✅ Set some news as featured</li>
+            <li>✅ Test all controller methods</li>
+        </ul>
+        
+        <p><strong>⚠️ Warning:</strong> This will add data to your database!</p>
+        
+        <p><a href="?action=emergency_fix" class="button">🚨 RUN EMERGENCY FIX NOW</a></p>
+    </div>
+    
+    <div class="section">
+        <h2>Alternative Actions</h2>
+        <ul>
+            <li><a href="debug-reader-errors.jsp">🔍 Debug First</a></li>
+            <li><a href="quick-fix-reader-data.jsp">🔧 Gentle Fix</a></li>
+            <li><a href="test-reader-links.jsp">🧪 Test Links</a></li>
+        </ul>
+    </div>
+    
+    <%
+    }
+    %>
+    
+    <hr>
+    <p><a href="<%= request.getContextPath() %>/">← Back to Home</a></p>
+</body>
+</html>

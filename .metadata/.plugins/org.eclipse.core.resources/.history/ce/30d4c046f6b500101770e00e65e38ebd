@@ -1,0 +1,171 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Center - ABC News</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-bug"></i> Debug Center - ABC News
+                        </h3>
+                        <small>Trung tâm debug và khắc phục lỗi</small>
+                    </div>
+                    <div class="card-body">
+                        
+                        <!-- Problem Description -->
+                        <div class="alert alert-warning">
+                            <h5><i class="fas fa-exclamation-triangle"></i> Vấn đề hiện tại:</h5>
+                            <ul class="mb-0">
+                                <li>Trang <code>/reader/popular</code> bị lỗi 500</li>
+                                <li>Trang <code>/reader/featured</code> bị lỗi 500</li>
+                                <li>Trang <code>/reader/latest</code> bị lỗi 500</li>
+                                <li>Các trang thể loại cũng bị lỗi tương tự</li>
+                            </ul>
+                        </div>
+
+                        <!-- Debug Steps -->
+                        <div class="row">
+                            <!-- Step 1: Database -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-primary">
+                                    <div class="card-header bg-primary text-white">
+                                        <h6 class="mb-0"><i class="fas fa-database"></i> Bước 1: Kiểm tra Database</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="small">Kiểm tra kết nối và dữ liệu database</p>
+                                        <a href="<%= request.getContextPath() %>/simple-debug.jsp" class="btn btn-primary btn-sm w-100 mb-2">
+                                            <i class="fas fa-search"></i> Simple Debug
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/test-db.jsp" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                            <i class="fas fa-database"></i> Test Database
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/basic-test.jsp" class="btn btn-primary btn-sm w-100 mb-2">
+                                            <i class="fas fa-vial"></i> Basic Test
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/database-config-guide.jsp" class="btn btn-info btn-sm w-100 mb-2">
+                                            <i class="fas fa-book"></i> Config Guide
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/setup-final-database-execute.jsp" class="btn btn-success btn-sm w-100">
+                                            <i class="fas fa-cogs"></i> Setup Database
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Controller -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-warning">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h6 class="mb-0"><i class="fas fa-code"></i> Bước 2: Kiểm tra Controller</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="small">Test logic controller và DAO methods</p>
+                                        <a href="<%= request.getContextPath() %>/test-controller-direct.jsp" class="btn btn-warning btn-sm w-100 mb-2">
+                                            <i class="fas fa-cog"></i> Test Controller Logic
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/debug-reader-controller.jsp" class="btn btn-outline-warning btn-sm w-100 mb-2">
+                                            <i class="fas fa-bug"></i> Full Debug
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/test-news-methods.jsp" class="btn btn-info btn-sm w-100">
+                                            <i class="fas fa-newspaper"></i> Test News Methods
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Direct Test -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-danger">
+                                    <div class="card-header bg-danger text-white">
+                                        <h6 class="mb-0"><i class="fas fa-link"></i> Bước 3: Test Trực tiếp</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="small">Test trực tiếp các URL bị lỗi</p>
+                                        <a href="<%= request.getContextPath() %>/reader/latest" class="btn btn-danger btn-sm w-100 mb-2" target="_blank">
+                                            <i class="fas fa-clock"></i> Test Latest (500?)
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/reader/featured" class="btn btn-danger btn-sm w-100 mb-2" target="_blank">
+                                            <i class="fas fa-star"></i> Test Featured (500?)
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/reader/popular" class="btn btn-danger btn-sm w-100" target="_blank">
+                                            <i class="fas fa-fire"></i> Test Popular (500?)
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Solutions -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="mb-0"><i class="fas fa-tools"></i> Bước 4: Giải pháp</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="small">Các giải pháp khắc phục</p>
+                                        <a href="<%= request.getContextPath() %>/test-all-links.jsp" class="btn btn-success btn-sm w-100 mb-2">
+                                            <i class="fas fa-check"></i> Test All Links
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/" class="btn btn-outline-success btn-sm w-100 mb-2">
+                                            <i class="fas fa-home"></i> Về trang chủ
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/login" class="btn btn-info btn-sm w-100">
+                                            <i class="fas fa-sign-in-alt"></i> Login
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Status Check -->
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Hướng dẫn debug:</h6>
+                            <ol class="mb-0">
+                                <li><strong>Bước 1:</strong> Chạy "Simple Debug" để kiểm tra database và DAO methods</li>
+                                <li><strong>Bước 2:</strong> Nếu database OK, chạy "Test Controller Logic" để kiểm tra controller</li>
+                                <li><strong>Bước 3:</strong> Nếu logic OK, test trực tiếp các URL để xem lỗi cụ thể</li>
+                                <li><strong>Bước 4:</strong> Nếu vẫn lỗi, setup lại database hoặc kiểm tra server logs</li>
+                            </ol>
+                        </div>
+
+                        <!-- Expected vs Actual -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="alert alert-success">
+                                    <h6>✅ Mong đợi:</h6>
+                                    <ul class="mb-0 small">
+                                        <li>/reader/popular → Hiển thị tin xem nhiều</li>
+                                        <li>/reader/featured → Hiển thị tin nổi bật</li>
+                                        <li>/reader/latest → Hiển thị tin mới nhất</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="alert alert-danger">
+                                    <h6>❌ Thực tế:</h6>
+                                    <ul class="mb-0 small">
+                                        <li>/reader/popular → Lỗi 500</li>
+                                        <li>/reader/featured → Lỗi 500</li>
+                                        <li>/reader/latest → Lỗi 500</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

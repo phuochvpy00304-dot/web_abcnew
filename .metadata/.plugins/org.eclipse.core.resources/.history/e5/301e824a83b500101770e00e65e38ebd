@@ -1,0 +1,17 @@
+package com.abcnews.util;
+
+public class NewsStatus {
+    public static final String DRAFT = "DRAFT";
+    public static final String PENDING = "PENDING";
+    public static final String APPROVED = "APPROVED";
+    public static final String REJECTED = "REJECTED";
+    
+    private NewsStatus() {
+        // Utility class
+    }
+    
+    public static boolean isValidStatus(String status) {
+        return DRAFT.equals(status) || PENDING.equals(status) || 
+               APPROVED.equals(status) || REJECTED.equals(status);
+    }
+}

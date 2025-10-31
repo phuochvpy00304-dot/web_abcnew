@@ -1,0 +1,130 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.sql.*" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Set Featured News</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-header">
+                <h3>Set Featured News (Đặt tin nổi bật)</h3>
+            </div>
+            <div class="card-body">
+                
+                <%
+                String action = request.getParameter("action");
+                if ("set_featured".equals(action)) {
+                    try {
+                        // Set some news as featured
+                        Connection conn = DatabaseConnection.getConnection();
+                        
+                        // First, remove all featured flags
+                        String resetSql = "UPDATE news SET is_featured = 0";
+                        PreparedStatement resetStmt = conn.prepareStatement(resetSql);
+                        resetStmt.executeUpdate();
+                        resetStmt.close();
+                        
+                        // Set first 3 approved news as featured
+                        String setSql = "UPDATE TOP(3) news SET is_featured = 1 WHERE status = 'APPROVED' AND published = 1";
+                        PreparedStatement setStmt = conn.prepareStatement(setSql);
+                        int updated = setStmt.executeUpdate();
+                        setStmt.close();
+                        
+                        conn.close();
+                        
+                        out.println("<div class='alert alert-success'>");
+                        out.println("✓ Đã set " + updated + " tin làm tin nổi bật");
+                        out.println("</div>");
+                        
+                    } catch (Exception e) {
+                        out.println("<div class='alert alert-danger'>");
+                        out.println("Lỗi: " + e.getMessage());
+                        out.println("</div>");
+                    }
+                }
+                %>
+                
+                <h5>Kiểm tra tin nổi bật hiện tại:</h5>
+                <%
+                try {
+                    NewsDAO newsDAO = new NewsDAO();
+                    List<News> featuredNews = newsDAO.getFeaturedNews();
+                    
+                    out.println("<div class='alert alert-info'>");
+                    out.println("Hiện có " + featuredNews.size() + " tin nổi bật");
+                    out.println("</div>");
+                    
+                    if (!featuredNews.isEmpty()) {
+                        out.println("<ul>");
+                        for (News news : featuredNews) {
+                            out.println("<li>" + news.getTitle() + " (ID: " + news.getNewsId() + ")</li>");
+                        }
+                        out.println("</ul>");
+                    }
+                    
+                } catch (Exception e) {
+                    out.println("<div class='alert alert-danger'>");
+                    out.println("Lỗi khi load tin nổi bật: " + e.getMessage());
+                    out.println("</div>");
+                }
+                %>
+                
+                <h5>Kiểm tra tất cả tin đã duyệt:</h5>
+                <%
+                try {
+                    NewsDAO newsDAO = new NewsDAO();
+                    List<News> allNews = newsDAO.getAllPublishedNews();
+                    
+                    out.println("<div class='alert alert-info'>");
+                    out.println("Có " + allNews.size() + " tin đã được duyệt và xuất bản");
+                    out.println("</div>");
+                    
+                    if (!allNews.isEmpty()) {
+                        out.println("<div class='table-responsive'>");
+                        out.println("<table class='table table-sm'>");
+                        out.println("<thead><tr><th>ID</th><th>Tiêu đề</th><th>Nổi bật</th><th>Lượt xem</th></tr></thead>");
+                        out.println("<tbody>");
+                        for (int i = 0; i < Math.min(10, allNews.size()); i++) {
+                            News news = allNews.get(i);
+                            out.println("<tr>");
+                            out.println("<td>" + news.getNewsId() + "</td>");
+                            out.println("<td>" + news.getTitle() + "</td>");
+                            out.println("<td>" + (news.isFeatured() ? "✓" : "✗") + "</td>");
+                            out.println("<td>" + news.getViewCount() + "</td>");
+                            out.println("</tr>");
+                        }
+                        out.println("</tbody></table>");
+                        out.println("</div>");
+                    }
+                    
+                } catch (Exception e) {
+                    out.println("<div class='alert alert-danger'>");
+                    out.println("Lỗi khi load tin: " + e.getMessage());
+                    out.println("</div>");
+                }
+                %>
+                
+                <div class="mt-4">
+                    <a href="?action=set_featured" class="btn btn-primary">
+                        🌟 Set 3 tin đầu làm tin nổi bật
+                    </a>
+                    <a href="<%= request.getContextPath() %>/reader/featured" class="btn btn-success">
+                        👁️ Xem trang tin nổi bật
+                    </a>
+                    <a href="<%= request.getContextPath() %>/reader/latest" class="btn btn-info">
+                        🕒 Xem trang tin mới nhất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

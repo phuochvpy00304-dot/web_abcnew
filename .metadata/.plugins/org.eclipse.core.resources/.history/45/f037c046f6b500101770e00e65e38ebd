@@ -1,0 +1,199 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC News - Trang chủ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .news-card {
+            transition: transform 0.2s;
+        }
+        .news-card:hover {
+            transform: translateY(-5px);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.jsp">
+                <i class="fas fa-newspaper"></i> ABC News
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="home-static.jsp">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="test-db.jsp">Test Database</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="debug-all.jsp">Debug</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="test-upload-news.jsp">
+                            <i class="fas fa-upload"></i> Tải tin tức
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login">
+                            <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-3">Chào mừng đến với ABC News</h1>
+            <p class="lead">Cập nhật tin tức nhanh chóng và chính xác</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <!-- Tin nổi bật -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-star text-warning"></i> Tin nổi bật
+                </h2>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card news-card h-100 shadow">
+                            <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Tin tức">
+                            <div class="card-body">
+                                <h5 class="card-title">Tin tức mẫu 1</h5>
+                                <p class="card-text">Đây là nội dung tin tức mẫu để test giao diện...</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 29/10/2025 |
+                                    <i class="fas fa-eye"></i> 150 lượt xem
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card news-card h-100 shadow">
+                            <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Tin tức">
+                            <div class="card-body">
+                                <h5 class="card-title">Tin tức mẫu 2</h5>
+                                <p class="card-text">Đây là nội dung tin tức mẫu để test giao diện...</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 29/10/2025 |
+                                    <i class="fas fa-eye"></i> 200 lượt xem
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card news-card h-100 shadow">
+                            <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Tin tức">
+                            <div class="card-body">
+                                <h5 class="card-title">Tin tức mẫu 3</h5>
+                                <p class="card-text">Đây là nội dung tin tức mẫu để test giao diện...</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 29/10/2025 |
+                                    <i class="fas fa-eye"></i> 180 lượt xem
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tin mới nhất -->
+        <div class="row">
+            <div class="col-md-8">
+                <h3 class="mb-4">
+                    <i class="fas fa-clock text-info"></i> Tin mới nhất
+                </h3>
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Tiêu đề tin tức mới nhất 1</h6>
+                            <small>3 phút trước</small>
+                        </div>
+                        <p class="mb-1">Tóm tắt nội dung tin tức...</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Tiêu đề tin tức mới nhất 2</h6>
+                            <small>15 phút trước</small>
+                        </div>
+                        <p class="mb-1">Tóm tắt nội dung tin tức...</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Tiêu đề tin tức mới nhất 3</h6>
+                            <small>30 phút trước</small>
+                        </div>
+                        <p class="mb-1">Tóm tắt nội dung tin tức...</p>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h4 class="mb-4">
+                    <i class="fas fa-fire text-danger"></i> Tin phổ biến
+                </h4>
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Tin được xem nhiều nhất</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <a href="#" class="text-decoration-none">
+                                    <small>1. Tin tức phổ biến số 1</small>
+                                </a>
+                            </li>
+                            <li class="mb-2">
+                                <a href="#" class="text-decoration-none">
+                                    <small>2. Tin tức phổ biến số 2</small>
+                                </a>
+                            </li>
+                            <li class="mb-2">
+                                <a href="#" class="text-decoration-none">
+                                    <small>3. Tin tức phổ biến số 3</small>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>ABC News</h5>
+                    <p>Hệ thống quản lý tin tức</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p>&copy; 2025 ABC News. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

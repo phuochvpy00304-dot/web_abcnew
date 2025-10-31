@@ -1,0 +1,108 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Basic Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .info { color: blue; }
+        .code { background: #f5f5f5; padding: 10px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>Basic Test - ABC News</h1>
+    
+    <h2>1. Test JDBC Driver</h2>
+    <%
+    try {
+        Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        out.println("<p class='success'>✓ SQL Server JDBC Driver loaded successfully</p>");
+    } catch (ClassNotFoundException e) {
+        out.println("<p class='error'>✗ SQL Server JDBC Driver not found: " + e.getMessage() + "</p>");
+        out.println("<p class='info'>Cần thêm SQL Server JDBC driver vào project</p>");
+    }
+    %>
+    
+    <h2>2. Test Database Connection (Raw)</h2>
+    <%
+    String url = "jdbc:sqlserver://localhost:1433;databaseName=abcnews_db;encrypt=false;trustServerCertificate=true;";
+    String username = "vanphuoc406";  // Username hiện tại trong code
+    String password = "310105";       // Password hiện tại trong code
+    
+    out.println("<div class='code'>");
+    out.println("<strong>Connection String:</strong><br>");
+    out.println("URL: " + url + "<br>");
+    out.println("Username: " + username + "<br>");
+    out.println("Password: " + password + "<br>");
+    out.println("</div>");
+    
+    try {
+        java.sql.Connection conn = java.sql.DriverManager.getConnection(url, username, password);
+        if (conn != null && !conn.isClosed()) {
+            out.println("<p class='success'>✓ Raw database connection successful!</p>");
+            
+            // Get database info
+            java.sql.DatabaseMetaData metaData = conn.getMetaData();
+            out.println("<p class='info'>Database: " + metaData.getDatabaseProductName() + " " + metaData.getDatabaseProductVersion() + "</p>");
+            out.println("<p class='info'>Driver: " + metaData.getDriverName() + " " + metaData.getDriverVersion() + "</p>");
+            
+            conn.close();
+        } else {
+            out.println("<p class='error'>✗ Connection is null or closed</p>");
+        }
+    } catch (Exception e) {
+        out.println("<p class='error'>✗ Raw database connection failed: " + e.getMessage() + "</p>");
+        out.println("<p class='info'>Có thể do:</p>");
+        out.println("<ul>");
+        out.println("<li>SQL Server chưa chạy</li>");
+        out.println("<li>Database 'abcnews_db' chưa tồn tại</li>");
+        out.println("<li>Username/Password không đúng</li>");
+        out.println("<li>Port 1433 bị chặn</li>");
+        out.println("</ul>");
+    }
+    %>
+    
+    <h2>3. Test DatabaseConnection Class</h2>
+    <%
+    try {
+        java.sql.Connection conn = com.abcnews.dao.DatabaseConnection.getConnection();
+        if (conn != null && !conn.isClosed()) {
+            out.println("<p class='success'>✓ DatabaseConnection class works!</p>");
+            conn.close();
+        } else {
+            out.println("<p class='error'>✗ DatabaseConnection returned null or closed connection</p>");
+        }
+    } catch (Exception e) {
+        out.println("<p class='error'>✗ DatabaseConnection class failed: " + e.getMessage() + "</p>");
+        out.println("<pre>");
+        e.printStackTrace(new java.io.PrintWriter(out));
+        out.println("</pre>");
+    }
+    %>
+    
+    <h2>4. Hướng dẫn khắc phục</h2>
+    <div class='info'>
+        <h3>Nếu kết nối thất bại:</h3>
+        <ol>
+            <li><strong>Kiểm tra SQL Server:</strong> Đảm bảo SQL Server đang chạy</li>
+            <li><strong>Kiểm tra database:</strong> Database 'abcnews_db' đã được tạo chưa?</li>
+            <li><strong>Kiểm tra username/password:</strong> Có đúng với SQL Server của bạn không?</li>
+            <li><strong>Tạo database:</strong> Chạy file SQL để tạo database và dữ liệu</li>
+        </ol>
+        
+        <h3>Cách sửa username/password:</h3>
+        <p>Sửa file <code>DatabaseConnection.java</code>:</p>
+        <div class='code'>
+private static final String USERNAME = "your_username";  // Thay bằng username của bạn<br>
+private static final String PASSWORD = "your_password";  // Thay bằng password của bạn
+        </div>
+    </div>
+    
+    <hr>
+    <p><a href="<%= request.getContextPath() %>/debug-center.jsp">← Quay lại Debug Center</a></p>
+</body>
+</html>

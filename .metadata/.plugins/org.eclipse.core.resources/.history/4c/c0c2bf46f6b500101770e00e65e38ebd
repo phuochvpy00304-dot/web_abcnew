@@ -1,0 +1,229 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.sql.*" %>
+<%@ page import="java.io.*" %>
+<%@ page import="java.nio.file.*" %>
+<%@ page import="com.abcnews.dao.DatabaseConnection" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Final Database - ABC News</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-database"></i> Setup Final Database - ABC News
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        
+                        <%
+                        try {
+                            out.println("<div class='alert alert-info'>");
+                            out.println("<i class='fas fa-info-circle'></i> <strong>Đang thực hiện setup database từ file SQL chính...</strong>");
+                            out.println("</div>");
+                            
+                            // Đọc file SQL
+                            String sqlFilePath = application.getRealPath("/database/abcnews_sqlserver_final.sql");
+                            out.println("<p><strong>Đường dẫn file SQL:</strong> " + sqlFilePath + "</p>");
+                            
+                            File sqlFile = new File(sqlFilePath);
+                            if (!sqlFile.exists()) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<i class='fas fa-exclamation-triangle'></i> <strong>Lỗi:</strong> Không tìm thấy file SQL!");
+                                out.println("</div>");
+                                return;
+                            }
+                            
+                            // Đọc nội dung file SQL
+                            String sqlContent = new String(Files.readAllBytes(Paths.get(sqlFilePath)), "UTF-8");
+                            
+                            // Tách các câu lệnh SQL (phân tách bằng GO)
+                            String[] sqlStatements = sqlContent.split("(?i)\\bGO\\b");
+                            
+                            out.println("<div class='alert alert-info'>");
+                            out.println("<strong>Tổng số câu lệnh SQL:</strong> " + sqlStatements.length);
+                            out.println("</div>");
+                            
+                            // Thực hiện từng câu lệnh SQL
+                            Connection conn = null;
+                            Statement stmt = null;
+                            int successCount = 0;
+                            int errorCount = 0;
+                            
+                            try {
+                                conn = DatabaseConnection.getConnection();
+                                stmt = conn.createStatement();
+                                
+                                out.println("<div class='progress mb-3'>");
+                                out.println("<div class='progress-bar' role='progressbar' style='width: 0%'></div>");
+                                out.println("</div>");
+                                
+                                out.println("<div class='alert alert-light'>");
+                                out.println("<h6>Chi tiết thực hiện:</h6>");
+                                out.println("<div style='max-height: 400px; overflow-y: auto;'>");
+                                
+                                for (int i = 0; i < sqlStatements.length; i++) {
+                                    String sql = sqlStatements[i].trim();
+                                    
+                                    if (sql.isEmpty() || sql.startsWith("--") || sql.toLowerCase().startsWith("use master")) {
+                                        continue;
+                                    }
+                                    
+                                    try {
+                                        // Bỏ qua các câu lệnh USE database
+                                        if (sql.toLowerCase().startsWith("use ")) {
+                                            out.println("<small class='text-muted'>Bỏ qua: " + sql.substring(0, Math.min(50, sql.length())) + "...</small><br>");
+                                            continue;
+                                        }
+                                        
+                                        // Thực hiện câu lệnh SQL
+                                        boolean hasResultSet = stmt.execute(sql);
+                                        
+                                        if (hasResultSet) {
+                                            ResultSet rs = stmt.getResultSet();
+                                            // Xử lý kết quả nếu cần
+                                            rs.close();
+                                        }
+                                        
+                                        successCount++;
+                                        out.println("<small class='text-success'><i class='fas fa-check'></i> Thành công: " + 
+                                                   sql.substring(0, Math.min(50, sql.length())) + "...</small><br>");
+                                        
+                                    } catch (SQLException e) {
+                                        errorCount++;
+                                        out.println("<small class='text-warning'><i class='fas fa-exclamation'></i> Lỗi: " + 
+                                                   e.getMessage() + " - " + sql.substring(0, Math.min(30, sql.length())) + "...</small><br>");
+                                    }
+                                    
+                                    // Flush output để hiển thị tiến trình
+                                    out.flush();
+                                }
+                                
+                                out.println("</div>");
+                                out.println("</div>");
+                                
+                            } finally {
+                                if (stmt != null) stmt.close();
+                                if (conn != null) conn.close();
+                            }
+                            
+                            // Hiển thị kết quả
+                            if (errorCount == 0) {
+                                out.println("<div class='alert alert-success'>");
+                                out.println("<h5><i class='fas fa-check-circle'></i> Setup database hoàn tất!</h5>");
+                                out.println("<p><strong>Thành công:</strong> " + successCount + " câu lệnh</p>");
+                                out.println("<p><strong>Lỗi:</strong> " + errorCount + " câu lệnh</p>");
+                                out.println("</div>");
+                            } else {
+                                out.println("<div class='alert alert-warning'>");
+                                out.println("<h5><i class='fas fa-exclamation-triangle'></i> Setup hoàn tất với một số lỗi</h5>");
+                                out.println("<p><strong>Thành công:</strong> " + successCount + " câu lệnh</p>");
+                                out.println("<p><strong>Lỗi:</strong> " + errorCount + " câu lệnh</p>");
+                                out.println("<p><em>Một số lỗi có thể do database/table đã tồn tại, điều này là bình thường.</em></p>");
+                                out.println("</div>");
+                            }
+                            
+                            // Test kết nối và hiển thị thống kê
+                            out.println("<div class='mt-4'>");
+                            out.println("<h5>Thống kê database:</h5>");
+                            
+                            try (Connection testConn = DatabaseConnection.getConnection();
+                                 Statement testStmt = testConn.createStatement()) {
+                                
+                                // Đếm users
+                                ResultSet rs = testStmt.executeQuery("SELECT COUNT(*) as count FROM users WHERE active = 1");
+                                if (rs.next()) {
+                                    out.println("<span class='badge bg-primary me-2'>Users: " + rs.getInt("count") + "</span>");
+                                }
+                                rs.close();
+                                
+                                // Đếm categories
+                                rs = testStmt.executeQuery("SELECT COUNT(*) as count FROM categories WHERE active = 1");
+                                if (rs.next()) {
+                                    out.println("<span class='badge bg-info me-2'>Categories: " + rs.getInt("count") + "</span>");
+                                }
+                                rs.close();
+                                
+                                // Đếm news
+                                rs = testStmt.executeQuery("SELECT COUNT(*) as count FROM news WHERE published = 1");
+                                if (rs.next()) {
+                                    out.println("<span class='badge bg-success me-2'>Published News: " + rs.getInt("count") + "</span>");
+                                }
+                                rs.close();
+                                
+                                // Đếm featured news
+                                rs = testStmt.executeQuery("SELECT COUNT(*) as count FROM news WHERE published = 1 AND is_featured = 1");
+                                if (rs.next()) {
+                                    out.println("<span class='badge bg-warning me-2'>Featured News: " + rs.getInt("count") + "</span>");
+                                }
+                                rs.close();
+                                
+                                // Đếm subscribers
+                                rs = testStmt.executeQuery("SELECT COUNT(*) as count FROM subscribers WHERE active = 1");
+                                if (rs.next()) {
+                                    out.println("<span class='badge bg-secondary me-2'>Subscribers: " + rs.getInt("count") + "</span>");
+                                }
+                                rs.close();
+                                
+                            } catch (SQLException e) {
+                                out.println("<div class='alert alert-warning'>");
+                                out.println("<strong>Không thể lấy thống kê:</strong> " + e.getMessage());
+                                out.println("</div>");
+                            }
+                            
+                            out.println("</div>");
+                            
+                            out.println("<div class='alert alert-info mt-4'>");
+                            out.println("<h6>Tài khoản demo:</h6>");
+                            out.println("<ul class='mb-0'>");
+                            out.println("<li><strong>Admin:</strong> admin / admin123</li>");
+                            out.println("<li><strong>Reporter:</strong> reporter1 / reporter123</li>");
+                            out.println("</ul>");
+                            out.println("</div>");
+                            
+                        } catch (Exception e) {
+                            out.println("<div class='alert alert-danger'>");
+                            out.println("<i class='fas fa-exclamation-triangle'></i> <strong>Lỗi nghiêm trọng:</strong> " + e.getMessage());
+                            out.println("<br><strong>Stack trace:</strong><br>");
+                            out.println("<pre class='text-danger'>");
+                            java.io.StringWriter sw = new java.io.StringWriter();
+                            java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+                            e.printStackTrace(pw);
+                            out.println(sw.toString());
+                            out.println("</pre>");
+                            out.println("</div>");
+                        }
+                        %>
+                        
+                        <div class="text-center mt-4">
+                            <a href="<%= request.getContextPath() %>/test-news-methods.jsp" class="btn btn-primary">
+                                <i class="fas fa-newspaper"></i> Test News Methods
+                            </a>
+                            <a href="<%= request.getContextPath() %>/reader/popular" class="btn btn-warning">
+                                <i class="fas fa-fire"></i> Test Popular News
+                            </a>
+                            <a href="<%= request.getContextPath() %>/reader/featured" class="btn btn-success">
+                                <i class="fas fa-star"></i> Test Featured News
+                            </a>
+                            <a href="<%= request.getContextPath() %>/" class="btn btn-info">
+                                <i class="fas fa-home"></i> Về trang chủ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

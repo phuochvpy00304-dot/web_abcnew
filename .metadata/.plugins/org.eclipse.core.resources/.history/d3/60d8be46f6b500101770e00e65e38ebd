@@ -1,0 +1,351 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC News - Trang chủ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .news-card {
+            transition: transform 0.2s;
+        }
+        .news-card:hover {
+            transform: translateY(-5px);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        .news-image {
+            height: 200px;
+            object-fit: cover;
+        }
+        .featured-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ffc107;
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        .newsletter-section {
+            background: #f8f9fa;
+            padding: 60px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.jsp">
+                <i class="fas fa-newspaper"></i> ABC News
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="home.jsp">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="test-db.jsp">Test Database</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="debug-all.jsp">Debug</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="test-upload-news.jsp">
+                            <i class="fas fa-upload"></i> Tải tin tức
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login">
+                            <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-3">Chào mừng đến với ABC News</h1>
+            <p class="lead">Cập nhật tin tức nhanh chóng và chính xác</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Tin nổi bật -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-star text-warning"></i> Tin nổi bật
+                </h2>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card news-card h-100 shadow">
+                            <div class="position-relative">
+                                <img src="https://via.placeholder.com/300x200" class="card-img-top news-image" alt="Tin tức">
+                                <span class="featured-badge">
+                                    <i class="fas fa-star"></i> Nổi bật
+                                </span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin tức nổi bật số 1
+                                    </a>
+                                </h5>
+                                <p class="card-text text-muted">Đây là nội dung tóm tắt tin tức nổi bật đầu tiên...</p>
+                                <div class="mt-auto">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> Phóng viên A |
+                                        <i class="fas fa-folder"></i> Thời sự |
+                                        <i class="fas fa-eye"></i> 250 lượt xem
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card news-card h-100 shadow">
+                            <div class="position-relative">
+                                <img src="https://via.placeholder.com/300x200" class="card-img-top news-image" alt="Tin tức">
+                                <span class="featured-badge">
+                                    <i class="fas fa-star"></i> Nổi bật
+                                </span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin tức nổi bật số 2
+                                    </a>
+                                </h5>
+                                <p class="card-text text-muted">Đây là nội dung tóm tắt tin tức nổi bật thứ hai...</p>
+                                <div class="mt-auto">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> Phóng viên B |
+                                        <i class="fas fa-folder"></i> Thể thao |
+                                        <i class="fas fa-eye"></i> 180 lượt xem
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card news-card h-100 shadow">
+                            <div class="position-relative">
+                                <img src="https://via.placeholder.com/300x200" class="card-img-top news-image" alt="Tin tức">
+                                <span class="featured-badge">
+                                    <i class="fas fa-star"></i> Nổi bật
+                                </span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin tức nổi bật số 3
+                                    </a>
+                                </h5>
+                                <p class="card-text text-muted">Đây là nội dung tóm tắt tin tức nổi bật thứ ba...</p>
+                                <div class="mt-auto">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> Phóng viên C |
+                                        <i class="fas fa-folder"></i> Công nghệ |
+                                        <i class="fas fa-eye"></i> 320 lượt xem
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Tin mới nhất -->
+            <div class="col-lg-8">
+                <h3 class="mb-4">
+                    <i class="fas fa-clock text-primary"></i> Tin mới nhất
+                </h3>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card news-card h-100">
+                            <img src="https://via.placeholder.com/300x150" class="card-img-top news-image" alt="Tin tức">
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin tức mới nhất số 1
+                                    </a>
+                                </h6>
+                                <p class="card-text text-muted small">Tóm tắt nội dung tin tức mới nhất...</p>
+                                <div class="mt-auto">
+                                    <small class="text-muted">
+                                        <i class="fas fa-folder"></i> Kinh tế |
+                                        <i class="fas fa-eye"></i> 95 lượt xem
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card news-card h-100">
+                            <img src="https://via.placeholder.com/300x150" class="card-img-top news-image" alt="Tin tức">
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin tức mới nhất số 2
+                                    </a>
+                                </h6>
+                                <p class="card-text text-muted small">Tóm tắt nội dung tin tức mới nhất...</p>
+                                <div class="mt-auto">
+                                    <small class="text-muted">
+                                        <i class="fas fa-folder"></i> Giải trí |
+                                        <i class="fas fa-eye"></i> 120 lượt xem
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="test-news-list.jsp" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Xem tất cả tin mới
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Tin xem nhiều nhất -->
+                <div class="card mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-fire"></i> Tin xem nhiều nhất
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex mb-3 border-bottom pb-3">
+                            <div class="flex-shrink-0 me-3">
+                                <span class="badge bg-danger rounded-pill">1</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin được xem nhiều nhất tuần
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-eye"></i> 1,250 lượt xem
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3 border-bottom pb-3">
+                            <div class="flex-shrink-0 me-3">
+                                <span class="badge bg-danger rounded-pill">2</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin hot thứ hai trong tuần
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-eye"></i> 980 lượt xem
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="flex-shrink-0 me-3">
+                                <span class="badge bg-danger rounded-pill">3</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <a href="#" class="text-decoration-none text-dark">
+                                        Tin thứ ba được quan tâm
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-eye"></i> 750 lượt xem
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh mục -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list"></i> Danh mục tin tức
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="#" class="btn btn-outline-success btn-sm mb-2 me-2">Thời sự</a>
+                        <a href="#" class="btn btn-outline-success btn-sm mb-2 me-2">Thể thao</a>
+                        <a href="#" class="btn btn-outline-success btn-sm mb-2 me-2">Giải trí</a>
+                        <a href="#" class="btn btn-outline-success btn-sm mb-2 me-2">Công nghệ</a>
+                        <a href="#" class="btn btn-outline-success btn-sm mb-2 me-2">Kinh tế</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Newsletter Section -->
+    <section class="newsletter-section mt-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h3 class="mb-3">
+                        <i class="fas fa-envelope"></i> Đăng ký nhận tin tức mới
+                    </h3>
+                    <p class="mb-4">Nhận những tin tức mới nhất và quan trọng nhất qua email của bạn</p>
+                    
+                    <form action="#" method="post" class="row g-3 justify-content-center">
+                        <div class="col-md-6">
+                            <input type="email" name="email" class="form-control form-control-lg" 
+                                   placeholder="Nhập email của bạn..." required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-paper-plane"></i> Đăng ký
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>ABC News</h5>
+                    <p>Hệ thống quản lý tin tức</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p>&copy; 2025 ABC News. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+package com.abcnews.util;
+
+/**
+ * Lớp tiện ích định nghĩa các trạng thái (status) của bản tin.
+ * Dùng để tránh lỗi chính tả khi làm việc với News và Database.
+ */
+public final class NewsStatus {
+
+    public static final String DRAFT = "DRAFT";
+    public static final String PENDING = "PENDING";
+    public static final String APPROVED = "APPROVED";
+    public static final String REJECTED = "REJECTED";
+
+    // Ngăn tạo instance của utility class
+    private NewsStatus() {
+        throw new UnsupportedOperationException("Utility class - cannot be instantiated");
+    }
+
+    /**
+     * Kiểm tra xem chuỗi trạng thái có hợp lệ không (không phân biệt hoa/thường)
+     *
+     * @param status trạng thái cần kiểm tra
+     * @return true nếu hợp lệ, false nếu không
+     */
+    public static boolean isValidStatus(String status) {
+        if (status == null) return false;
+        return DRAFT.equalsIgnoreCase(status)
+                || PENDING.equalsIgnoreCase(status)
+                || APPROVED.equalsIgnoreCase(status)
+                || REJECTED.equalsIgnoreCase(status);
+    }
+}

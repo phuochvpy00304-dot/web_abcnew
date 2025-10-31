@@ -1,0 +1,208 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.sql.*" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Reader Errors - ABC News</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .error { color: red; }
+        .success { color: green; }
+        .info { color: blue; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Debug Reader Controller Errors</h1>
+    
+    <div class="section">
+        <h2>1. Test Database Connection</h2>
+        <%
+        try {
+            boolean dbTest = DatabaseConnection.testConnection();
+            if (dbTest) {
+                out.println("<p class='success'>✓ Database connection successful</p>");
+                out.println("<p class='info'>" + DatabaseConnection.getDatabaseInfo() + "</p>");
+            } else {
+                out.println("<p class='error'>✗ Database connection failed</p>");
+            }
+        } catch (Exception e) {
+            out.println("<p class='error'>✗ Database connection error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+        %>
+    </div>
+    
+    <div class="section">
+        <h2>2. Test CategoryDAO</h2>
+        <%
+        try {
+            CategoryDAO categoryDAO = new CategoryDAO();
+            List<Category> categories = categoryDAO.getAllCategories();
+            out.println("<p class='success'>✓ CategoryDAO works - Found " + categories.size() + " categories</p>");
+            
+            if (categories.size() > 0) {
+                out.println("<p class='info'>Categories:</p><ul>");
+                for (Category cat : categories) {
+                    out.println("<li>ID: " + cat.getCategoryId() + " - " + cat.getCategoryName() + "</li>");
+                }
+                out.println("</ul>");
+            } else {
+                out.println("<p class='error'>⚠ No categories found in database</p>");
+            }
+        } catch (Exception e) {
+            out.println("<p class='error'>✗ CategoryDAO error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+        %>
+    </div>
+    
+    <div class="section">
+        <h2>3. Test NewsDAO - Latest News</h2>
+        <%
+        try {
+            NewsDAO newsDAO = new NewsDAO();
+            List<News> latestNews = newsDAO.getLatestNews(5);
+            out.println("<p class='success'>✓ getLatestNews works - Found " + latestNews.size() + " news</p>");
+            
+            if (latestNews.size() > 0) {
+                out.println("<p class='info'>Latest News:</p><ul>");
+                for (News news : latestNews) {
+                    out.println("<li>ID: " + news.getNewsId() + " - " + news.getTitle() + " (Status: " + news.getStatus() + ")</li>");
+                }
+                out.println("</ul>");
+            } else {
+                out.println("<p class='error'>⚠ No latest news found</p>");
+            }
+        } catch (Exception e) {
+            out.println("<p class='error'>✗ getLatestNews error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+        %>
+    </div>
+    
+    <div class="section">
+        <h2>4. Test NewsDAO - Featured News</h2>
+        <%
+        try {
+            NewsDAO newsDAO = new NewsDAO();
+            List<News> featuredNews = newsDAO.getFeaturedNews();
+            out.println("<p class='success'>✓ getFeaturedNews works - Found " + featuredNews.size() + " news</p>");
+            
+            if (featuredNews.size() > 0) {
+                out.println("<p class='info'>Featured News:</p><ul>");
+                for (News news : featuredNews) {
+                    out.println("<li>ID: " + news.getNewsId() + " - " + news.getTitle() + " (Featured: " + news.isFeatured() + ")</li>");
+                }
+                out.println("</ul>");
+            } else {
+                out.println("<p class='error'>⚠ No featured news found</p>");
+            }
+        } catch (Exception e) {
+            out.println("<p class='error'>✗ getFeaturedNews error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+        %>
+    </div>
+    
+    <div class="section">
+        <h2>5. Test NewsDAO - Popular News</h2>
+        <%
+        try {
+            NewsDAO newsDAO = new NewsDAO();
+            List<News> popularNews = newsDAO.getMostViewedNews(5);
+            out.println("<p class='success'>✓ getMostViewedNews works - Found " + popularNews.size() + " news</p>");
+            
+            if (popularNews.size() > 0) {
+                out.println("<p class='info'>Popular News:</p><ul>");
+                for (News news : popularNews) {
+                    out.println("<li>ID: " + news.getNewsId() + " - " + news.getTitle() + " (Views: " + news.getViewCount() + ")</li>");
+                }
+                out.println("</ul>");
+            } else {
+                out.println("<p class='error'>⚠ No popular news found</p>");
+            }
+        } catch (Exception e) {
+            out.println("<p class='error'>✗ getMostViewedNews error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+        %>
+    </div>
+    
+    <div class="section">
+        <h2>6. Check Database Tables</h2>
+        <%
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            // Check news table
+            String sql = "SELECT COUNT(*) as total, " +
+                        "SUM(CASE WHEN status = 'APPROVED' AND published = 1 THEN 1 ELSE 0 END) as published, " +
+                        "SUM(CASE WHEN is_featured = 1 THEN 1 ELSE 0 END) as featured " +
+                        "FROM news";
+            
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+                
+                if (rs.next()) {
+                    int total = rs.getInt("total");
+                    int published = rs.getInt("published");
+                    int featured = rs.getInt("featured");
+                    
+                    out.println("<p class='info'>News Statistics:</p>");
+                    out.println("<ul>");
+                    out.println("<li>Total news: " + total + "</li>");
+                    out.println("<li>Published news: " + published + "</li>");
+                    out.println("<li>Featured news: " + featured + "</li>");
+                    out.println("</ul>");
+                    
+                    if (published == 0) {
+                        out.println("<p class='error'>⚠ No published news found! This is why reader pages show empty.</p>");
+                    }
+                }
+            }
+            
+            // Check categories table
+            String catSql = "SELECT COUNT(*) as total FROM categories WHERE active = 1";
+            try (PreparedStatement stmt = conn.prepareStatement(catSql);
+                 ResultSet rs = stmt.executeQuery()) {
+                
+                if (rs.next()) {
+                    int totalCat = rs.getInt("total");
+                    out.println("<p class='info'>Active categories: " + totalCat + "</p>");
+                }
+            }
+            
+        } catch (Exception e) {
+            out.println("<p class='error'>✗ Database query error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+        %>
+    </div>
+    
+    <div class="section">
+        <h2>7. Test Direct Controller URLs</h2>
+        <p class='info'>Test these URLs directly:</p>
+        <ul>
+            <li><a href="<%= request.getContextPath() %>/reader/latest" target="_blank">/reader/latest</a></li>
+            <li><a href="<%= request.getContextPath() %>/reader/featured" target="_blank">/reader/featured</a></li>
+            <li><a href="<%= request.getContextPath() %>/reader/popular" target="_blank">/reader/popular</a></li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>8. Quick Fix Actions</h2>
+        <p class='info'>If no published news found, you can:</p>
+        <ul>
+            <li><a href="<%= request.getContextPath() %>/setup-demo-data.jsp">Setup Demo Data</a></li>
+            <li><a href="<%= request.getContextPath() %>/test-news-create.jsp">Create Test News</a></li>
+        </ul>
+    </div>
+    
+    <hr>
+    <p><a href="<%= request.getContextPath() %>/">← Back to Home</a></p>
+</body>
+</html>

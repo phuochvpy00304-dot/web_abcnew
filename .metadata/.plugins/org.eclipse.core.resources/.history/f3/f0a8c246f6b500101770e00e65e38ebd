@@ -1,0 +1,95 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.*" %>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Reader URLs</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .error { color: red; background: #ffe6e6; padding: 10px; margin: 10px 0; }
+        .success { color: green; background: #e6ffe6; padding: 10px; margin: 10px 0; }
+        .info { color: blue; background: #e6f3ff; padding: 10px; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Reader URLs</h1>
+    
+    <div class="info">
+        <strong>Request Info:</strong><br>
+        Context Path: <%= request.getContextPath() %><br>
+        Servlet Path: <%= request.getServletPath() %><br>
+        Path Info: <%= request.getPathInfo() %><br>
+        Request URI: <%= request.getRequestURI() %><br>
+        Query String: <%= request.getQueryString() %>
+    </div>
+
+    <h2>🧪 Test Database Connection</h2>
+    <%
+    try {
+        NewsDAO newsDAO = new NewsDAO();
+        CategoryDAO categoryDAO = new CategoryDAO();
+        
+        out.println("<div class='success'>✅ DAO objects created successfully</div>");
+        
+        // Test categories
+        List<Category> categories = categoryDAO.getAllCategories();
+        out.println("<div class='info'>📂 Categories found: " + (categories != null ? categories.size() : "null") + "</div>");
+        
+        if (categories != null && !categories.isEmpty()) {
+            out.println("<table>");
+            out.println("<tr><th>ID</th><th>Name</th></tr>");
+            for (Category cat : categories) {
+                out.println("<tr><td>" + cat.getCategoryId() + "</td><td>" + cat.getCategoryName() + "</td></tr>");
+            }
+            out.println("</table>");
+        }
+        
+        // Test news
+        List<News> allNews = newsDAO.getAllPublishedNews();
+        out.println("<div class='info'>📰 All Published News: " + (allNews != null ? allNews.size() : "null") + "</div>");
+        
+        List<News> featuredNews = newsDAO.getFeaturedNews();
+        out.println("<div class='info'>⭐ Featured News: " + (featuredNews != null ? featuredNews.size() : "null") + "</div>");
+        
+        List<News> latestNews = newsDAO.getLatestNews(5);
+        out.println("<div class='info'>🆕 Latest News: " + (latestNews != null ? latestNews.size() : "null") + "</div>");
+        
+        List<News> popularNews = newsDAO.getMostViewedNews(5);
+        out.println("<div class='info'>👁️ Popular News: " + (popularNews != null ? popularNews.size() : "null") + "</div>");
+        
+    } catch (Exception e) {
+        out.println("<div class='error'>❌ Error: " + e.getMessage() + "</div>");
+        out.println("<div class='error'>Stack trace:<br>");
+        java.io.StringWriter sw = new java.io.StringWriter();
+        java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+        e.printStackTrace(pw);
+        out.println(sw.toString().replace("\n", "<br>"));
+        out.println("</div>");
+    }
+    %>
+
+    <h2>🔗 Test Links</h2>
+    <ul>
+        <li><a href="<%= request.getContextPath() %>/">Trang chủ</a></li>
+        <li><a href="<%= request.getContextPath() %>/reader/latest">Tin mới nhất</a></li>
+        <li><a href="<%= request.getContextPath() %>/reader/featured">Tin nổi bật</a></li>
+        <li><a href="<%= request.getContextPath() %>/reader/popular">Tin xem nhiều</a></li>
+        <li><a href="<%= request.getContextPath() %>/reader/category?id=1">Thể loại 1</a></li>
+    </ul>
+
+    <h2>🛠️ Quick Actions</h2>
+    <ul>
+        <li><a href="<%= request.getContextPath() %>/test-db.jsp">Test Database</a></li>
+        <li><a href="<%= request.getContextPath() %>/setup-demo-data.jsp">Setup Demo Data</a></li>
+        <li><a href="<%= request.getContextPath() %>/debug-all.jsp">Debug All</a></li>
+    </ul>
+
+</body>
+</html>

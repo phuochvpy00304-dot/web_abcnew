@@ -1,0 +1,101 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-header">
+                <h3>Debug Reporter Dashboard</h3>
+            </div>
+            <div class="card-body">
+                
+                <h5>1. Check Session User</h5>
+                <%
+                User sessionUser = (User) session.getAttribute("user");
+                if (sessionUser != null) {
+                    out.println("<div class='alert alert-success'>");
+                    out.println("✓ User found in session: " + sessionUser.getFullName() + " (" + sessionUser.getRole() + ")");
+                    out.println("</div>");
+                } else {
+                    out.println("<div class='alert alert-danger'>");
+                    out.println("✗ No user in session");
+                    out.println("</div>");
+                }
+                %>
+                
+                <h5>2. Test Login</h5>
+                <%
+                try {
+                    UserDAO userDAO = new UserDAO();
+                    User testUser = userDAO.authenticate("reporter1", "reporter123");
+                    if (testUser != null) {
+                        out.println("<div class='alert alert-success'>");
+                        out.println("✓ Reporter login works: " + testUser.getFullName());
+                        out.println("</div>");
+                        
+                        // Set user to session for testing
+                        session.setAttribute("user", testUser);
+                        
+                        // Test NewsDAO
+                        NewsDAO newsDAO = new NewsDAO();
+                        List<News> newsList = newsDAO.getNewsByAuthor(testUser.getUserId());
+                        
+                        out.println("<h5>3. Test News Query</h5>");
+                        out.println("<div class='alert alert-info'>");
+                        out.println("Found " + newsList.size() + " news articles for user ID: " + testUser.getUserId());
+                        out.println("</div>");
+                        
+                        if (!newsList.isEmpty()) {
+                            out.println("<h6>News List:</h6>");
+                            out.println("<ul>");
+                            for (News news : newsList) {
+                                out.println("<li>" + news.getTitle() + " - Status: " + news.getStatus() + "</li>");
+                            }
+                            out.println("</ul>");
+                        }
+                        
+                        // Test CategoryDAO
+                        CategoryDAO categoryDAO = new CategoryDAO();
+                        List<Category> categories = categoryDAO.getAllCategories();
+                        
+                        out.println("<h5>4. Test Categories</h5>");
+                        out.println("<div class='alert alert-info'>");
+                        out.println("Found " + categories.size() + " categories");
+                        out.println("</div>");
+                        
+                    } else {
+                        out.println("<div class='alert alert-danger'>");
+                        out.println("✗ Reporter login failed");
+                        out.println("</div>");
+                    }
+                } catch (Exception e) {
+                    out.println("<div class='alert alert-danger'>");
+                    out.println("<strong>Error:</strong> " + e.getMessage());
+                    out.println("<br><strong>Stack trace:</strong><br>");
+                    out.println("<pre>");
+                    e.printStackTrace(new java.io.PrintWriter(out));
+                    out.println("</pre>");
+                    out.println("</div>");
+                }
+                %>
+                
+                <div class="mt-4">
+                    <a href="<%= request.getContextPath() %>/login" class="btn btn-primary">Go to Login</a>
+                    <a href="<%= request.getContextPath() %>/reporter/dashboard" class="btn btn-success">Try Dashboard</a>
+                    <a href="<%= request.getContextPath() %>/test-connection.jsp" class="btn btn-info">Test Connection</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

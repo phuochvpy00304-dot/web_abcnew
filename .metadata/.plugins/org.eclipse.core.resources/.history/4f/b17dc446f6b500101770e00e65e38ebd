@@ -1,0 +1,84 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test Reader Links - ABC News</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .link-test { margin: 10px 0; padding: 10px; border: 1px solid #ddd; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        .loading { background: #fff3cd; border-color: #ffeaa7; }
+    </style>
+</head>
+<body>
+    <h1>Test Reader Links</h1>
+    
+    <div class="link-test">
+        <h3>Quick Actions</h3>
+        <p><a href="quick-fix-reader-data.jsp">🔧 Quick Fix Reader Data</a></p>
+        <p><a href="debug-reader-errors.jsp">🔍 Debug Reader Errors</a></p>
+    </div>
+    
+    <div class="link-test">
+        <h3>Reader Pages</h3>
+        <ul>
+            <li><a href="<%= request.getContextPath() %>/reader/latest" target="_blank">Latest News</a></li>
+            <li><a href="<%= request.getContextPath() %>/reader/featured" target="_blank">Featured News</a></li>
+            <li><a href="<%= request.getContextPath() %>/reader/popular" target="_blank">Popular News</a></li>
+            <li><a href="<%= request.getContextPath() %>/reader/category?id=1" target="_blank">Category 1</a></li>
+            <li><a href="<%= request.getContextPath() %>/reader/category?id=2" target="_blank">Category 2</a></li>
+            <li><a href="<%= request.getContextPath() %>/reader/search?q=test" target="_blank">Search Test</a></li>
+        </ul>
+    </div>
+    
+    <div class="link-test">
+        <h3>Auto Test Results</h3>
+        <div id="test-results">Testing...</div>
+    </div>
+    
+    <script>
+    async function testUrl(url, name) {
+        try {
+            const response = await fetch(url);
+            const status = response.status;
+            const statusText = response.statusText;
+            
+            if (status === 200) {
+                return `✅ ${name}: OK (${status})`;
+            } else {
+                return `❌ ${name}: Error ${status} - ${statusText}`;
+            }
+        } catch (error) {
+            return `❌ ${name}: Network Error - ${error.message}`;
+        }
+    }
+    
+    async function runTests() {
+        const contextPath = '<%= request.getContextPath() %>';
+        const tests = [
+            { url: contextPath + '/reader/latest', name: 'Latest News' },
+            { url: contextPath + '/reader/featured', name: 'Featured News' },
+            { url: contextPath + '/reader/popular', name: 'Popular News' },
+            { url: contextPath + '/reader/category?id=1', name: 'Category 1' },
+            { url: contextPath + '/reader/search?q=test', name: 'Search' }
+        ];
+        
+        const results = [];
+        for (const test of tests) {
+            const result = await testUrl(test.url, test.name);
+            results.push(result);
+        }
+        
+        document.getElementById('test-results').innerHTML = results.join('<br>');
+    }
+    
+    // Run tests when page loads
+    window.onload = runTests;
+    </script>
+    
+    <hr>
+    <p><a href="<%= request.getContextPath() %>/">← Back to Home</a></p>
+</body>
+</html>

@@ -1,0 +1,650 @@
+package com.abcnews.dao;
+
+import com.abcnews.model.News;
+import com.abcnews.util.NewsStatus;
+import java.sql.*;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+public class NewsDAO {
+    
+    // =====================================================
+    // METHODS CHO ĐỘC GIẢ
+    // =====================================================
+    
+    /**
+     * Lấy tất cả tin đã được duyệt và xuất bản
+     */
+    public List<News> getAllPublishedNews() {
+    	List<News> newsList = new ArrayList<>();
+    	String sql = "SELECT n.*, c.category_name, u.full_name AS author_name " +
+                "FROM news n " +
+                "JOIN categories c ON n.category_id = c.category_id " +
+                "JOIN users u ON n.author_id = u.user_id " +
+                "WHERE n.status = 'APPROVED' AND n.published = 1 " +
+                "ORDER BY n.created_at DESC";
+        
+        // ... phần còn lại của hàm giữ nguyên ...
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+            System.out.print(newsList);
+            System.out.print("phuoc");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Lấy tin nổi bật
+     */
+    public List<News> getFeaturedNews() {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "WHERE n.status = 'APPROVED' AND n.published = 1 AND n.is_featured = 1 " +
+                    "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Lấy tin xem nhiều nhất
+     */
+    public List<News> getMostViewedNews(int limit) {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT TOP " + limit + " n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "WHERE n.status = 'APPROVED' AND n.published = 1 " +
+                    "ORDER BY n.view_count DESC, n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Lấy tin mới nhất
+     */
+    public List<News> getLatestNews(int limit) {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT TOP " + limit + " n.*, c.category_name, u.full_name as author_name " +
+                     "FROM news n " +
+                     "JOIN categories c ON n.category_id = c.category_id " +
+                     "JOIN users u ON n.author_id = u.user_id " +
+                     "WHERE n.status = 'APPROVED' AND n.published = 1 " +
+                     "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Lấy tin theo danh mục
+     */
+    public List<News> getNewsByCategory(int categoryId) {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "WHERE n.category_id = ? AND n.status = 'APPROVED' AND n.published = 1 " +
+                    "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, categoryId);
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Tìm kiếm tin tức
+     */
+    public List<News> searchNews(String keyword) {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "WHERE n.status = 'APPROVED' AND n.published = 1 " +
+                    "AND (n.title LIKE ? OR n.content LIKE ? OR n.summary LIKE ?) " +
+                    "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            String searchPattern = "%" + keyword + "%";
+            stmt.setString(1, searchPattern);
+            stmt.setString(2, searchPattern);
+            stmt.setString(3, searchPattern);
+            
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Lấy chi tiết tin tức theo ID
+     */
+    public News getNewsById(int newsId) {
+        String sql = "SELECT n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "WHERE n.news_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, newsId);
+            ResultSet rs = stmt.executeQuery();
+            
+            if (rs.next()) {
+                return mapResultSetToNews(rs);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+    
+    /**
+     * Tăng lượt xem tin tức
+     */
+    public boolean incrementViewCount(int newsId) {
+        String sql = "UPDATE news SET view_count = view_count + 1 WHERE news_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, newsId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    // =====================================================
+    // METHODS CHO PHÓNG VIÊN
+    // =====================================================
+    
+    /**
+     * Lấy tin của phóng viên
+     */
+    public List<News> getNewsByAuthor(int authorId) {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "WHERE n.author_id = ? " +
+                    "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, authorId);
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Tạo tin mới
+     */
+    public boolean createNews(News news) {
+        String sql = "INSERT INTO news (title, content, summary, image_url, category_id, author_id, " +
+                    "created_at, updated_at, published, view_count, is_featured, status) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, GETDATE(), GETDATE(), ?, 0, ?, 'DRAFT')";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, news.getTitle());
+            stmt.setString(2, news.getContent());
+            stmt.setString(3, news.getSummary());
+            stmt.setString(4, news.getImageUrl());
+            stmt.setInt(5, news.getCategoryId());
+            stmt.setInt(6, news.getAuthorId());
+            stmt.setBoolean(7, news.isPublished());
+            stmt.setBoolean(8, news.isFeatured());
+            
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Cập nhật tin tức (chỉ cho phép khi DRAFT hoặc REJECTED)
+     */
+    public boolean updateNews(News news) {
+        // Khi sửa tin đã duyệt, chuyển về DRAFT để admin duyệt lại
+        String sql = "UPDATE news SET title = ?, content = ?, summary = ?, image_url = ?, " +
+                    "category_id = ?, updated_at = GETDATE(), published = ?, is_featured = ?, " +
+                    "status = CASE WHEN status = 'APPROVED' THEN 'DRAFT' ELSE status END " +
+                    "WHERE news_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, news.getTitle());
+            stmt.setString(2, news.getContent());
+            stmt.setString(3, news.getSummary());
+            stmt.setString(4, news.getImageUrl());
+            stmt.setInt(5, news.getCategoryId());
+            stmt.setBoolean(6, news.isPublished());
+            stmt.setBoolean(7, news.isFeatured());
+            stmt.setInt(8, news.getNewsId());
+            
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Gửi tin để duyệt
+     */
+    public boolean submitForApproval(int newsId) {
+        String sql = "UPDATE news SET status = 'PENDING', updated_at = GETDATE() WHERE news_id = ? AND status = 'DRAFT'";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, newsId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Xóa tin (chỉ cho phép khi DRAFT hoặc REJECTED)
+     */
+    public boolean deleteNews(int newsId) {
+        String sql = "DELETE FROM news WHERE news_id = ? AND status IN ('DRAFT', 'REJECTED')";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, newsId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    // =====================================================
+    // METHODS CHO ADMIN
+    // =====================================================
+    
+    /**
+     * Lấy tin chờ duyệt
+     */
+    public List<News> getPendingNews() {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT n.*, c.category_name, u.full_name AS author_name " +
+                "FROM news n " +
+                "JOIN categories c ON n.category_id = c.category_id " +
+                "JOIN users u ON n.author_id = u.user_id " +
+                "WHERE n.status = 'PENDING' " +
+                "ORDER BY n.created_at ASC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Lấy tất cả tin (cho admin)
+     */
+    public List<News> getAllNews() {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Duyệt tin
+     */
+    public boolean approveNews(int newsId, int adminId) {
+    	String sql = "UPDATE news SET status = 'APPROVED', published = 1, approved_by = ?, " +
+                "approved_at = GETDATE() WHERE news_id = ? AND status = 'PENDING'";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, adminId);
+            stmt.setInt(2, newsId);
+            
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Từ chối tin
+     */
+    public boolean rejectNews(int newsId, int adminId, String reason) {
+        String sql = "UPDATE news SET status = 'REJECTED', approved_by = ?, approved_at = GETDATE(), " +
+                    "rejection_reason = ? WHERE news_id = ? AND status = 'PENDING'";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, adminId);
+            stmt.setString(2, reason);
+            stmt.setInt(3, newsId);
+            
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    // =====================================================
+    // UTILITY METHODS
+    // =====================================================
+    
+    /**
+     * Map ResultSet to News object
+     */
+    private News mapResultSetToNews(ResultSet rs) throws SQLException {
+        News news = new News();
+        news.setNewsId(rs.getInt("news_id"));
+        news.setTitle(rs.getString("title"));
+        news.setContent(rs.getString("content"));
+        news.setSummary(rs.getString("summary"));
+        news.setImageUrl(rs.getString("image_url"));
+        news.setCategoryId(rs.getInt("category_id"));
+        news.setAuthorId(rs.getInt("author_id"));
+        news.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        news.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+        news.setPublished(rs.getBoolean("published"));
+        news.setViewCount(rs.getInt("view_count"));
+        news.setCategoryName(rs.getString("category_name"));
+        news.setAuthorName(rs.getString("author_name"));
+        
+        // Xử lý các trường có thể null
+        try {
+            news.setFeatured(rs.getBoolean("is_featured"));
+        } catch (SQLException e) {
+            news.setFeatured(false);
+        }
+        
+        try {
+            news.setPublished(rs.getBoolean("published"));
+        } catch (SQLException e) {
+            news.setPublished(false);
+        }
+        
+        try {
+            String statusStr = rs.getString("status");
+            if (statusStr != null) {
+                news.setStatus(statusStr);
+            }
+        } catch (SQLException | IllegalArgumentException e) {
+            news.setStatus(NewsStatus.DRAFT);
+        }
+        
+        try {
+            news.setApprovedBy(rs.getInt("approved_by"));
+        } catch (SQLException e) {
+            news.setApprovedBy(0);
+        }
+        
+        try {
+            Timestamp approvedAt = rs.getTimestamp("approved_at");
+            if (approvedAt != null) {
+                news.setApprovedAt(approvedAt.toLocalDateTime());
+            }
+        } catch (SQLException e) {
+            // Không có approved_at
+        }
+        
+        try {
+            news.setRejectionReason(rs.getString("rejection_reason"));
+        } catch (SQLException e) {
+            // Không có rejection_reason
+        }
+        
+        return news;
+    }
+    
+    /**
+     * Đếm tin theo trạng thái
+     */
+    public int countNewsByStatus(String status) {
+        String sql = "SELECT COUNT(*) FROM news WHERE status = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, status);
+            ResultSet rs = stmt.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+    
+    /**
+     * Đếm tin của phóng viên
+     */
+    public int countNewsByAuthor(int authorId) {
+        String sql = "SELECT COUNT(*) FROM news WHERE author_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, authorId);
+            ResultSet rs = stmt.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+   
+    /**
+     * Lấy tin tức gần đây (cho dashboard)
+     */
+    public List<News> getRecentNews(int limit) {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT TOP " + limit + " n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Đếm số tin tức hôm nay
+     */
+    public int getTodayNewsCount() {
+        String sql = "SELECT COUNT(*) FROM news WHERE CAST(created_at AS DATE) = CAST(GETDATE() AS DATE)";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+    
+    /**
+     * Lấy tin nháp
+     */
+    public List<News> getDraftNews() {
+        List<News> newsList = new ArrayList<>();
+        String sql = "SELECT n.*, c.category_name, u.full_name as author_name " +
+                    "FROM news n " +
+                    "JOIN categories c ON n.category_id = c.category_id " +
+                    "JOIN users u ON n.author_id = u.user_id " +
+                    "WHERE n.status = 'DRAFT' " +
+                    "ORDER BY n.created_at DESC";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                newsList.add(mapResultSetToNews(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newsList;
+    }
+    
+    /**
+     * Từ chối tin tức với lý do
+     */
+    public boolean rejectNews(int newsId, String reason) {
+        String sql = "UPDATE news SET status = ?, rejection_reason = ?, updated_at = GETDATE() WHERE news_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, NewsStatus.REJECTED);
+            stmt.setString(2, reason);
+            stmt.setInt(3, newsId);
+            
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Đặt/bỏ tin nổi bật
+     */
+    public boolean setFeatured(int newsId, boolean featured) {
+        String sql = "UPDATE news SET is_featured = ?, updated_at = GETDATE() WHERE news_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setBoolean(1, featured);
+            stmt.setInt(2, newsId);
+            
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }}

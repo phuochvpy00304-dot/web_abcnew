@@ -1,0 +1,27 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+    <!DOCTYPE html>
+    <html>
+
+    <head>
+        <meta charset="UTF-8">
+        <title>Test Simple</title>
+    </head>
+
+    <body>
+        <h1>Test Page - Server is Working!</h1>
+        <p>Current time: <%= new java.util.Date() %>
+        </p>
+        <p>Context path: <%= request.getContextPath() %>
+        </p>
+        <p>Server info: <%= application.getServerInfo() %>
+        </p>
+
+        <h2>Available Test Pages:</h2>
+        <ul>
+            <li><a href="test-db.jsp">Test Database Connection</a></li>
+            <li><a href="debug-all.jsp">Debug All</a></li>
+            <li><a href="setup-guide.jsp">Setup Guide</a></li>
+        </ul>
+    </body>
+
+    </html>

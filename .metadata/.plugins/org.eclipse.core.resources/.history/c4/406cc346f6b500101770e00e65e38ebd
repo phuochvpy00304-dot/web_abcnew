@@ -1,0 +1,132 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Simple Debug - ABC News</h1>
+    
+    <h2>1. Test Database Connection</h2>
+    <%
+    try {
+        java.sql.Connection conn = DatabaseConnection.getConnection();
+        if (conn != null && !conn.isClosed()) {
+            out.println("<p class='success'>✓ Database connection OK</p>");
+            conn.close();
+        } else {
+            out.println("<p class='error'>✗ Database connection failed</p>");
+        }
+    } catch (Exception e) {
+        out.println("<p class='error'>✗ Database error: " + e.getMessage() + "</p>");
+    }
+    %>
+    
+    <h2>2. Test NewsDAO Creation</h2>
+    <%
+    try {
+        NewsDAO newsDAO = new NewsDAO();
+        out.println("<p class='success'>✓ NewsDAO created successfully</p>");
+        
+        // Test getLatestNews
+        out.println("<h3>Test getLatestNews(3):</h3>");
+        List<News> latestNews = newsDAO.getLatestNews(3);
+        out.println("<p class='info'>Result: " + latestNews.size() + " news items</p>");
+        
+        for (News news : latestNews) {
+            out.println("<p>- " + news.getTitle() + "</p>");
+        }
+        
+        // Test getFeaturedNews
+        out.println("<h3>Test getFeaturedNews():</h3>");
+        List<News> featuredNews = newsDAO.getFeaturedNews();
+        out.println("<p class='info'>Result: " + featuredNews.size() + " featured news</p>");
+        
+        for (News news : featuredNews) {
+            out.println("<p>- " + news.getTitle() + " (Featured: " + news.isFeatured() + ")</p>");
+        }
+        
+        // Test getMostViewedNews
+        out.println("<h3>Test getMostViewedNews(3):</h3>");
+        List<News> popularNews = newsDAO.getMostViewedNews(3);
+        out.println("<p class='info'>Result: " + popularNews.size() + " popular news</p>");
+        
+        for (News news : popularNews) {
+            out.println("<p>- " + news.getTitle() + " (Views: " + news.getViewCount() + ")</p>");
+        }
+        
+    } catch (Exception e) {
+        out.println("<p class='error'>✗ NewsDAO error: " + e.getMessage() + "</p>");
+        out.println("<pre>");
+        e.printStackTrace(new java.io.PrintWriter(out));
+        out.println("</pre>");
+    }
+    %>
+    
+    <h2>3. Test CategoryDAO</h2>
+    <%
+    try {
+        CategoryDAO categoryDAO = new CategoryDAO();
+        List<Category> categories = categoryDAO.getAllCategories();
+        out.println("<p class='success'>✓ CategoryDAO OK - " + categories.size() + " categories</p>");
+        
+        for (Category cat : categories) {
+            out.println("<p>- ID: " + cat.getCategoryId() + " - " + cat.getCategoryName() + "</p>");
+        }
+        
+    } catch (Exception e) {
+        out.println("<p class='error'>✗ CategoryDAO error: " + e.getMessage() + "</p>");
+    }
+    %>
+    
+    <h2>4. Direct Database Query</h2>
+    <%
+    try (java.sql.Connection conn = DatabaseConnection.getConnection();
+         java.sql.Statement stmt = conn.createStatement()) {
+        
+        java.sql.ResultSet rs = stmt.executeQuery("SELECT COUNT(*) as total FROM news");
+        if (rs.next()) {
+            out.println("<p>Total news: " + rs.getInt("total") + "</p>");
+        }
+        rs.close();
+        
+        rs = stmt.executeQuery("SELECT COUNT(*) as published FROM news WHERE published = 1");
+        if (rs.next()) {
+            out.println("<p>Published news: " + rs.getInt("published") + "</p>");
+        }
+        rs.close();
+        
+        rs = stmt.executeQuery("SELECT COUNT(*) as approved FROM news WHERE status = 'APPROVED'");
+        if (rs.next()) {
+            out.println("<p>Approved news: " + rs.getInt("approved") + "</p>");
+        }
+        rs.close();
+        
+        rs = stmt.executeQuery("SELECT COUNT(*) as both FROM news WHERE status = 'APPROVED' AND published = 1");
+        if (rs.next()) {
+            out.println("<p>Approved AND Published news: " + rs.getInt("both") + "</p>");
+        }
+        rs.close();
+        
+    } catch (Exception e) {
+        out.println("<p class='error'>Database query error: " + e.getMessage() + "</p>");
+    }
+    %>
+    
+    <hr>
+    <p><a href="<%= request.getContextPath() %>/setup-final-database-execute.jsp">Setup Database</a></p>
+    <p><a href="<%= request.getContextPath() %>/debug-reader-controller.jsp">Full Debug</a></p>
+    <p><a href="<%= request.getContextPath() %>/">Home</a></p>
+</body>
+</html>

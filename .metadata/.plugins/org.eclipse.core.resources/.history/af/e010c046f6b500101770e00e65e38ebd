@@ -1,0 +1,98 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Từ chối tin tức</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-times-circle"></i> Test Từ chối tin tức
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- News Preview -->
+                        <div class="alert alert-light">
+                            <h5>Tin tức mẫu để test</h5>
+                            <p class="text-muted">
+                                <i class="fas fa-user"></i> Phóng viên Test |
+                                <i class="fas fa-folder"></i> Thể thao |
+                                <i class="fas fa-calendar"></i> 29/10/2025 12:00
+                            </p>
+                            <p>Đây là nội dung tóm tắt tin tức mẫu để test chức năng từ chối...</p>
+                        </div>
+
+                        <!-- Test Form - Direct POST to simple handler -->
+                        <form action="process-reject-test.jsp" method="post" accept-charset="UTF-8">
+                            <input type="hidden" name="newsId" value="123">
+                            
+                            <div class="mb-3">
+                                <label for="reason" class="form-label">
+                                    <strong>Lý do từ chối:</strong> <span class="text-danger">*</span>
+                                </label>
+                                <textarea name="rejectionReason" id="reason" class="form-control" 
+                                          rows="5" placeholder="Nhập lý do từ chối tin tức này..." required></textarea>
+                                <div class="form-text">
+                                    Vui lòng nêu rõ lý do để phóng viên có thể chỉnh sửa lại bài viết.
+                                </div>
+                            </div>
+
+                            <!-- Common Rejection Reasons -->
+                            <div class="mb-3">
+                                <label class="form-label">Lý do thường gặp:</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                            onclick="addReason('Nội dung chưa chính xác, cần kiểm tra lại thông tin.')">
+                                        Thông tin chưa chính xác
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                            onclick="addReason('Tiêu đề chưa phù hợp với nội dung bài viết.')">
+                                        Tiêu đề chưa phù hợp
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                            onclick="addReason('Bài viết cần bổ sung thêm thông tin và chi tiết.')">
+                                        Thiếu thông tin
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="home-static.jsp" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Quay lại
+                                </a>
+                                <div>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-times"></i> Từ chối tin tức (Test)
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function addReason(reason) {
+        const textarea = document.getElementById('reason');
+        if (textarea.value.trim() === '') {
+            textarea.value = reason;
+        } else {
+            textarea.value += '\n\n' + reason;
+        }
+        textarea.focus();
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

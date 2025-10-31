@@ -1,0 +1,131 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Simple News Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-header">
+                <h3>Simple News Form (Debug)</h3>
+            </div>
+            <div class="card-body">
+                
+                <!-- Setup test user -->
+                <%
+                User sessionUser = (User) session.getAttribute("user");
+                if (sessionUser == null) {
+                    try {
+                        UserDAO userDAO = new UserDAO();
+                        User testUser = userDAO.authenticate("reporter1", "reporter123");
+                        if (testUser != null) {
+                            session.setAttribute("user", testUser);
+                            sessionUser = testUser;
+                        }
+                    } catch (Exception e) {
+                        out.println("<div class='alert alert-danger'>Error setting up user: " + e.getMessage() + "</div>");
+                    }
+                }
+                
+                if (sessionUser != null) {
+                    out.println("<div class='alert alert-info'>Logged in as: " + sessionUser.getFullName() + "</div>");
+                }
+                %>
+                
+                <!-- Load categories -->
+                <%
+                List<Category> categories = new ArrayList<>();
+                try {
+                    CategoryDAO categoryDAO = new CategoryDAO();
+                    categories = categoryDAO.getAllCategories();
+                    request.setAttribute("categories", categories);
+                } catch (Exception e) {
+                    out.println("<div class='alert alert-danger'>Error loading categories: " + e.getMessage() + "</div>");
+                }
+                %>
+                
+                <form action="<%= request.getContextPath() %>/reporter/news" method="post" onsubmit="return confirmSubmit()">
+                    <input type="hidden" name="action" value="create">
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Tiêu đề <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               value="Test News - <%= new java.util.Date() %>" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="categoryId" class="form-label">Danh mục <span class="text-danger">*</span></label>
+                        <select class="form-select" id="categoryId" name="categoryId" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            <c:forEach var="category" items="${categories}">
+                                <option value="${category.categoryId}">${category.categoryName}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="summary" class="form-label">Tóm tắt</label>
+                        <textarea class="form-control" id="summary" name="summary" rows="2">Test summary for debugging form submission</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Nội dung <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="content" name="content" rows="5" required>This is test content for debugging the news creation form. The form should submit successfully with this content.</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="imageUrl" class="form-label">URL Hình ảnh</label>
+                        <input type="url" class="form-control" id="imageUrl" name="imageUrl" 
+                               value="https://via.placeholder.com/400x300?text=Test+Image">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="published" name="published">
+                            <label class="form-check-label" for="published">
+                                Đăng công khai
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="<%= request.getContextPath() %>/reporter/dashboard" class="btn btn-secondary">
+                            Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Tạo tin (Test)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function confirmSubmit() {
+        const title = document.getElementById('title').value.trim();
+        const content = document.getElementById('content').value.trim();
+        const categoryId = document.getElementById('categoryId').value;
+        
+        console.log('Form data:', {title, content, categoryId});
+        
+        if (!title || !content || !categoryId) {
+            alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+            return false;
+        }
+        
+        return confirm('Bạn có chắc muốn tạo tin tức này?');
+    }
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

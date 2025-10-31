@@ -1,0 +1,182 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test News Methods - ABC News</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-newspaper"></i> Test News Methods - ABC News
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        
+                        <!-- Test Latest News -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-clock"></i> 1. Test getLatestNews()</h5>
+                            <%
+                            try {
+                                NewsDAO newsDAO = new NewsDAO();
+                                List<News> latestNews = newsDAO.getLatestNews(5);
+                                
+                                out.println("<div class='alert alert-info'>");
+                                out.println("<strong>Số tin mới nhất:</strong> " + latestNews.size());
+                                out.println("</div>");
+                                
+                                if (!latestNews.isEmpty()) {
+                                    out.println("<div class='table-responsive'>");
+                                    out.println("<table class='table table-striped table-sm'>");
+                                    out.println("<thead><tr><th>Tiêu đề</th><th>Danh mục</th><th>Tác giả</th><th>Ngày tạo</th></tr></thead>");
+                                    out.println("<tbody>");
+                                    for (News news : latestNews) {
+                                        out.println("<tr>");
+                                        out.println("<td>" + (news.getTitle().length() > 50 ? news.getTitle().substring(0, 50) + "..." : news.getTitle()) + "</td>");
+                                        out.println("<td>" + news.getCategoryName() + "</td>");
+                                        out.println("<td>" + news.getAuthorName() + "</td>");
+                                        out.println("<td>" + news.getCreatedAt() + "</td>");
+                                        out.println("</tr>");
+                                    }
+                                    out.println("</tbody></table>");
+                                    out.println("</div>");
+                                } else {
+                                    out.println("<div class='alert alert-warning'>Không có tin mới nhất</div>");
+                                }
+                            } catch (Exception e) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<i class='fas fa-exclamation-triangle'></i> <strong>Lỗi getLatestNews:</strong> " + e.getMessage());
+                                out.println("</div>");
+                                e.printStackTrace();
+                            }
+                            %>
+                        </div>
+
+                        <!-- Test Featured News -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-star"></i> 2. Test getFeaturedNews()</h5>
+                            <%
+                            try {
+                                NewsDAO newsDAO = new NewsDAO();
+                                List<News> featuredNews = newsDAO.getFeaturedNews();
+                                
+                                out.println("<div class='alert alert-info'>");
+                                out.println("<strong>Số tin nổi bật:</strong> " + featuredNews.size());
+                                out.println("</div>");
+                                
+                                if (!featuredNews.isEmpty()) {
+                                    out.println("<div class='table-responsive'>");
+                                    out.println("<table class='table table-striped table-sm'>");
+                                    out.println("<thead><tr><th>Tiêu đề</th><th>Danh mục</th><th>Tác giả</th><th>Nổi bật</th></tr></thead>");
+                                    out.println("<tbody>");
+                                    for (News news : featuredNews) {
+                                        out.println("<tr>");
+                                        out.println("<td>" + (news.getTitle().length() > 50 ? news.getTitle().substring(0, 50) + "..." : news.getTitle()) + "</td>");
+                                        out.println("<td>" + news.getCategoryName() + "</td>");
+                                        out.println("<td>" + news.getAuthorName() + "</td>");
+                                        out.println("<td><i class='fas fa-star text-warning'></i></td>");
+                                        out.println("</tr>");
+                                    }
+                                    out.println("</tbody></table>");
+                                    out.println("</div>");
+                                } else {
+                                    out.println("<div class='alert alert-warning'>Không có tin nổi bật</div>");
+                                }
+                            } catch (Exception e) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<i class='fas fa-exclamation-triangle'></i> <strong>Lỗi getFeaturedNews:</strong> " + e.getMessage());
+                                out.println("</div>");
+                                e.printStackTrace();
+                            }
+                            %>
+                        </div>
+
+                        <!-- Test Popular News -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-fire"></i> 3. Test getMostViewedNews()</h5>
+                            <%
+                            try {
+                                NewsDAO newsDAO = new NewsDAO();
+                                List<News> popularNews = newsDAO.getMostViewedNews(5);
+                                
+                                out.println("<div class='alert alert-info'>");
+                                out.println("<strong>Số tin xem nhiều:</strong> " + popularNews.size());
+                                out.println("</div>");
+                                
+                                if (!popularNews.isEmpty()) {
+                                    out.println("<div class='table-responsive'>");
+                                    out.println("<table class='table table-striped table-sm'>");
+                                    out.println("<thead><tr><th>Tiêu đề</th><th>Danh mục</th><th>Tác giả</th><th>Lượt xem</th></tr></thead>");
+                                    out.println("<tbody>");
+                                    for (News news : popularNews) {
+                                        out.println("<tr>");
+                                        out.println("<td>" + (news.getTitle().length() > 50 ? news.getTitle().substring(0, 50) + "..." : news.getTitle()) + "</td>");
+                                        out.println("<td>" + news.getCategoryName() + "</td>");
+                                        out.println("<td>" + news.getAuthorName() + "</td>");
+                                        out.println("<td><span class='badge bg-primary'>" + news.getViewCount() + "</span></td>");
+                                        out.println("</tr>");
+                                    }
+                                    out.println("</tbody></table>");
+                                    out.println("</div>");
+                                } else {
+                                    out.println("<div class='alert alert-warning'>Không có tin xem nhiều</div>");
+                                }
+                            } catch (Exception e) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<i class='fas fa-exclamation-triangle'></i> <strong>Lỗi getMostViewedNews:</strong> " + e.getMessage());
+                                out.println("</div>");
+                                e.printStackTrace();
+                            }
+                            %>
+                        </div>
+
+                        <!-- Test Links -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-link"></i> 4. Test Direct Links</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <a href="<%= request.getContextPath() %>/reader/latest" class="btn btn-outline-primary w-100 mb-2">
+                                        <i class="fas fa-clock"></i> Tin mới nhất
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <a href="<%= request.getContextPath() %>/reader/featured" class="btn btn-outline-warning w-100 mb-2">
+                                        <i class="fas fa-star"></i> Tin nổi bật
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <a href="<%= request.getContextPath() %>/reader/popular" class="btn btn-outline-danger w-100 mb-2">
+                                        <i class="fas fa-fire"></i> Tin xem nhiều
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <a href="<%= request.getContextPath() %>/" class="btn btn-success">
+                                <i class="fas fa-home"></i> Về trang chủ
+                            </a>
+                            <a href="<%= request.getContextPath() %>/test-db.jsp" class="btn btn-info">
+                                <i class="fas fa-database"></i> Test Database
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

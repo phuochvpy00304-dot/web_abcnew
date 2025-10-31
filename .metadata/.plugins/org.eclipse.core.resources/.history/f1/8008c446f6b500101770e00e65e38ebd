@@ -1,0 +1,121 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test Controller Direct</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>Test Controller Logic Directly</h1>
+        
+        <%
+        try {
+            // Simulate what ReaderController does
+            NewsDAO newsDAO = new NewsDAO();
+            CategoryDAO categoryDAO = new CategoryDAO();
+            
+            out.println("<div class='alert alert-info'>Testing controller logic directly...</div>");
+            
+            // Load categories (like controller does)
+            List<Category> categories = categoryDAO.getAllCategories();
+            out.println("<p><strong>Categories loaded:</strong> " + categories.size() + "</p>");
+            
+            // Test Latest News (like showLatestNews method)
+            out.println("<h3>Latest News Test:</h3>");
+            List<News> latestNews = newsDAO.getLatestNews(20);
+            out.println("<p><strong>Latest news count:</strong> " + latestNews.size() + "</p>");
+            
+            if (!latestNews.isEmpty()) {
+                out.println("<ul>");
+                for (int i = 0; i < Math.min(5, latestNews.size()); i++) {
+                    News news = latestNews.get(i);
+                    out.println("<li>" + news.getTitle() + " (ID: " + news.getNewsId() + ")</li>");
+                }
+                out.println("</ul>");
+                
+                // Simulate forward to JSP
+                request.setAttribute("newsList", latestNews);
+                request.setAttribute("pageTitle", "Tin mới nhất - ABC News");
+                request.setAttribute("currentMenu", "latest");
+                request.setAttribute("categories", categories);
+                
+                out.println("<div class='alert alert-success'>✓ Latest news data prepared successfully</div>");
+                out.println("<p><a href='" + request.getContextPath() + "/WEB-INF/views/reader/news-list.jsp' class='btn btn-primary'>View JSP (won't work directly)</a></p>");
+            } else {
+                out.println("<div class='alert alert-warning'>No latest news found</div>");
+            }
+            
+            // Test Featured News
+            out.println("<h3>Featured News Test:</h3>");
+            List<News> featuredNews = newsDAO.getFeaturedNews();
+            out.println("<p><strong>Featured news count:</strong> " + featuredNews.size() + "</p>");
+            
+            if (!featuredNews.isEmpty()) {
+                out.println("<ul>");
+                for (News news : featuredNews) {
+                    out.println("<li>" + news.getTitle() + " (Featured: " + news.isFeatured() + ")</li>");
+                }
+                out.println("</ul>");
+                out.println("<div class='alert alert-success'>✓ Featured news data prepared successfully</div>");
+            } else {
+                out.println("<div class='alert alert-warning'>No featured news found</div>");
+            }
+            
+            // Test Popular News
+            out.println("<h3>Popular News Test:</h3>");
+            List<News> popularNews = newsDAO.getMostViewedNews(20);
+            out.println("<p><strong>Popular news count:</strong> " + popularNews.size() + "</p>");
+            
+            if (!popularNews.isEmpty()) {
+                out.println("<ul>");
+                for (int i = 0; i < Math.min(5, popularNews.size()); i++) {
+                    News news = popularNews.get(i);
+                    out.println("<li>" + news.getTitle() + " (Views: " + news.getViewCount() + ")</li>");
+                }
+                out.println("</ul>");
+                out.println("<div class='alert alert-success'>✓ Popular news data prepared successfully</div>");
+            } else {
+                out.println("<div class='alert alert-warning'>No popular news found</div>");
+            }
+            
+        } catch (Exception e) {
+            out.println("<div class='alert alert-danger'>");
+            out.println("<strong>Error:</strong> " + e.getMessage());
+            out.println("<br><strong>Stack trace:</strong><br>");
+            out.println("<pre>");
+            e.printStackTrace(new java.io.PrintWriter(out));
+            out.println("</pre>");
+            out.println("</div>");
+        }
+        %>
+        
+        <hr>
+        <h3>Test Links:</h3>
+        <div class="row">
+            <div class="col-md-3">
+                <a href="<%= request.getContextPath() %>/reader/latest" class="btn btn-primary w-100" target="_blank">Test /reader/latest</a>
+            </div>
+            <div class="col-md-3">
+                <a href="<%= request.getContextPath() %>/reader/featured" class="btn btn-warning w-100" target="_blank">Test /reader/featured</a>
+            </div>
+            <div class="col-md-3">
+                <a href="<%= request.getContextPath() %>/reader/popular" class="btn btn-danger w-100" target="_blank">Test /reader/popular</a>
+            </div>
+            <div class="col-md-3">
+                <a href="<%= request.getContextPath() %>/simple-debug.jsp" class="btn btn-info w-100">Simple Debug</a>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <a href="<%= request.getContextPath() %>/setup-final-database-execute.jsp" class="btn btn-success">Setup Database</a>
+            <a href="<%= request.getContextPath() %>/" class="btn btn-secondary">Home</a>
+        </div>
+    </div>
+</body>
+</html>

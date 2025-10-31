@@ -1,0 +1,272 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.abcnews.dao.*" %>
+<%@ page import="com.abcnews.model.*" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.sql.*" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Reader Controller - ABC News</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-bug"></i> Debug Reader Controller - ABC News
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        
+                        <!-- Test Database Connection -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-database"></i> 1. Test Database Connection</h5>
+                            <%
+                            try {
+                                Connection conn = DatabaseConnection.getConnection();
+                                if (conn != null && !conn.isClosed()) {
+                                    out.println("<div class='alert alert-success'>");
+                                    out.println("<i class='fas fa-check-circle'></i> <strong>Kết nối database thành công!</strong>");
+                                    out.println("</div>");
+                                    conn.close();
+                                } else {
+                                    out.println("<div class='alert alert-danger'>");
+                                    out.println("<i class='fas fa-times-circle'></i> <strong>Kết nối database thất bại!</strong>");
+                                    out.println("</div>");
+                                }
+                            } catch (Exception e) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<i class='fas fa-exclamation-triangle'></i> <strong>Lỗi kết nối database:</strong> " + e.getMessage());
+                                out.println("</div>");
+                            }
+                            %>
+                        </div>
+
+                        <!-- Test NewsDAO Methods -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-newspaper"></i> 2. Test NewsDAO Methods</h5>
+                            <%
+                            try {
+                                NewsDAO newsDAO = new NewsDAO();
+                                
+                                // Test getLatestNews
+                                out.println("<h6>Test getLatestNews(5):</h6>");
+                                try {
+                                    List<News> latestNews = newsDAO.getLatestNews(5);
+                                    out.println("<div class='alert alert-info'>");
+                                    out.println("<strong>Kết quả:</strong> " + latestNews.size() + " tin tức");
+                                    out.println("</div>");
+                                    
+                                    if (!latestNews.isEmpty()) {
+                                        out.println("<ul>");
+                                        for (int i = 0; i < Math.min(3, latestNews.size()); i++) {
+                                            News news = latestNews.get(i);
+                                            out.println("<li>" + news.getTitle() + " (ID: " + news.getNewsId() + ")</li>");
+                                        }
+                                        out.println("</ul>");
+                                    }
+                                } catch (Exception e) {
+                                    out.println("<div class='alert alert-danger'>");
+                                    out.println("<strong>Lỗi getLatestNews:</strong> " + e.getMessage());
+                                    out.println("</div>");
+                                    e.printStackTrace();
+                                }
+                                
+                                // Test getFeaturedNews
+                                out.println("<h6>Test getFeaturedNews():</h6>");
+                                try {
+                                    List<News> featuredNews = newsDAO.getFeaturedNews();
+                                    out.println("<div class='alert alert-info'>");
+                                    out.println("<strong>Kết quả:</strong> " + featuredNews.size() + " tin nổi bật");
+                                    out.println("</div>");
+                                    
+                                    if (!featuredNews.isEmpty()) {
+                                        out.println("<ul>");
+                                        for (News news : featuredNews) {
+                                            out.println("<li>" + news.getTitle() + " (Featured: " + news.isFeatured() + ")</li>");
+                                        }
+                                        out.println("</ul>");
+                                    }
+                                } catch (Exception e) {
+                                    out.println("<div class='alert alert-danger'>");
+                                    out.println("<strong>Lỗi getFeaturedNews:</strong> " + e.getMessage());
+                                    out.println("</div>");
+                                    e.printStackTrace();
+                                }
+                                
+                                // Test getMostViewedNews
+                                out.println("<h6>Test getMostViewedNews(5):</h6>");
+                                try {
+                                    List<News> popularNews = newsDAO.getMostViewedNews(5);
+                                    out.println("<div class='alert alert-info'>");
+                                    out.println("<strong>Kết quả:</strong> " + popularNews.size() + " tin xem nhiều");
+                                    out.println("</div>");
+                                    
+                                    if (!popularNews.isEmpty()) {
+                                        out.println("<ul>");
+                                        for (News news : popularNews) {
+                                            out.println("<li>" + news.getTitle() + " (Views: " + news.getViewCount() + ")</li>");
+                                        }
+                                        out.println("</ul>");
+                                    }
+                                } catch (Exception e) {
+                                    out.println("<div class='alert alert-danger'>");
+                                    out.println("<strong>Lỗi getMostViewedNews:</strong> " + e.getMessage());
+                                    out.println("</div>");
+                                    e.printStackTrace();
+                                }
+                                
+                            } catch (Exception e) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<i class='fas fa-exclamation-triangle'></i> <strong>Lỗi khởi tạo NewsDAO:</strong> " + e.getMessage());
+                                out.println("</div>");
+                                e.printStackTrace();
+                            }
+                            %>
+                        </div>
+
+                        <!-- Test Database Content -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-table"></i> 3. Test Database Content</h5>
+                            <%
+                            try (Connection conn = DatabaseConnection.getConnection();
+                                 Statement stmt = conn.createStatement()) {
+                                
+                                // Check news table
+                                out.println("<h6>Kiểm tra bảng news:</h6>");
+                                ResultSet rs = stmt.executeQuery("SELECT COUNT(*) as total FROM news");
+                                if (rs.next()) {
+                                    int total = rs.getInt("total");
+                                    out.println("<p><strong>Tổng số tin:</strong> " + total + "</p>");
+                                }
+                                rs.close();
+                                
+                                rs = stmt.executeQuery("SELECT COUNT(*) as published FROM news WHERE published = 1");
+                                if (rs.next()) {
+                                    int published = rs.getInt("published");
+                                    out.println("<p><strong>Tin đã đăng:</strong> " + published + "</p>");
+                                }
+                                rs.close();
+                                
+                                rs = stmt.executeQuery("SELECT COUNT(*) as approved FROM news WHERE status = 'APPROVED'");
+                                if (rs.next()) {
+                                    int approved = rs.getInt("approved");
+                                    out.println("<p><strong>Tin đã duyệt:</strong> " + approved + "</p>");
+                                }
+                                rs.close();
+                                
+                                rs = stmt.executeQuery("SELECT COUNT(*) as featured FROM news WHERE is_featured = 1");
+                                if (rs.next()) {
+                                    int featured = rs.getInt("featured");
+                                    out.println("<p><strong>Tin nổi bật:</strong> " + featured + "</p>");
+                                }
+                                rs.close();
+                                
+                                // Show sample news
+                                out.println("<h6>Mẫu tin tức:</h6>");
+                                rs = stmt.executeQuery("SELECT TOP 3 news_id, title, status, published, is_featured, view_count FROM news ORDER BY created_at DESC");
+                                out.println("<table class='table table-sm'>");
+                                out.println("<thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Published</th><th>Featured</th><th>Views</th></tr></thead>");
+                                out.println("<tbody>");
+                                while (rs.next()) {
+                                    out.println("<tr>");
+                                    out.println("<td>" + rs.getInt("news_id") + "</td>");
+                                    out.println("<td>" + rs.getString("title").substring(0, Math.min(50, rs.getString("title").length())) + "...</td>");
+                                    out.println("<td>" + rs.getString("status") + "</td>");
+                                    out.println("<td>" + rs.getBoolean("published") + "</td>");
+                                    out.println("<td>" + rs.getBoolean("is_featured") + "</td>");
+                                    out.println("<td>" + rs.getInt("view_count") + "</td>");
+                                    out.println("</tr>");
+                                }
+                                out.println("</tbody></table>");
+                                rs.close();
+                                
+                            } catch (Exception e) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<strong>Lỗi kiểm tra database:</strong> " + e.getMessage());
+                                out.println("</div>");
+                                e.printStackTrace();
+                            }
+                            %>
+                        </div>
+
+                        <!-- Test CategoryDAO -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-list"></i> 4. Test CategoryDAO</h5>
+                            <%
+                            try {
+                                CategoryDAO categoryDAO = new CategoryDAO();
+                                List<Category> categories = categoryDAO.getAllCategories();
+                                
+                                out.println("<div class='alert alert-info'>");
+                                out.println("<strong>Số danh mục:</strong> " + categories.size());
+                                out.println("</div>");
+                                
+                                if (!categories.isEmpty()) {
+                                    out.println("<ul>");
+                                    for (Category cat : categories) {
+                                        out.println("<li>ID: " + cat.getCategoryId() + " - " + cat.getCategoryName() + "</li>");
+                                    }
+                                    out.println("</ul>");
+                                }
+                                
+                            } catch (Exception e) {
+                                out.println("<div class='alert alert-danger'>");
+                                out.println("<strong>Lỗi CategoryDAO:</strong> " + e.getMessage());
+                                out.println("</div>");
+                                e.printStackTrace();
+                            }
+                            %>
+                        </div>
+
+                        <!-- Direct Links Test -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-link"></i> 5. Test Direct Links</h5>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <a href="<%= request.getContextPath() %>/reader/latest" class="btn btn-primary w-100 mb-2" target="_blank">
+                                        <i class="fas fa-clock"></i> Test Latest
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="<%= request.getContextPath() %>/reader/featured" class="btn btn-warning w-100 mb-2" target="_blank">
+                                        <i class="fas fa-star"></i> Test Featured
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="<%= request.getContextPath() %>/reader/popular" class="btn btn-danger w-100 mb-2" target="_blank">
+                                        <i class="fas fa-fire"></i> Test Popular
+                                    </a>
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="<%= request.getContextPath() %>/reader/category?id=1" class="btn btn-info w-100 mb-2" target="_blank">
+                                        <i class="fas fa-list"></i> Test Category
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <a href="<%= request.getContextPath() %>/setup-final-database-execute.jsp" class="btn btn-success">
+                                <i class="fas fa-database"></i> Setup Database
+                            </a>
+                            <a href="<%= request.getContextPath() %>/" class="btn btn-secondary">
+                                <i class="fas fa-home"></i> Về trang chủ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

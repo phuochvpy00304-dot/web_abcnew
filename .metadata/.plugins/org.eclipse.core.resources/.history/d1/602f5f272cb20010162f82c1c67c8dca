@@ -1,0 +1,343 @@
+/**
+ * Text-to-Speech functionality for ABC News
+ * Supports Vietnamese and English text reading
+ */
+
+class TextToSpeech {
+    constructor() {
+        this.synth = window.speechSynthesis;
+        this.utterance = null;
+        this.isPlaying = false;
+        this.isPaused = false;
+        this.voices = [];
+        this.selectedVoice = null;
+        
+        // Load voices when available
+        this.loadVoices();
+        
+        // Handle voices changed event
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => this.loadVoices();
+        }
+    }
+    
+    loadVoices() {
+        this.voices = this.synth.getVoices();
+        
+        // Try to find Vietnamese voice first, then English
+        this.selectedVoice = this.voices.find(voice => 
+            voice.lang.includes('vi') || voice.lang.includes('VI')
+        ) || this.voices.find(voice => 
+            voice.lang.includes('en') || voice.lang.includes('EN')
+        ) || this.voices[0];
+        
+        console.log('Available voices:', this.voices.length);
+        console.log('Selected voice:', this.selectedVoice?.name, this.selectedVoice?.lang);
+    }
+    
+    speak(text, options = {}) {
+        // Stop current speech if playing
+        if (this.isPlaying) {
+            this.stop();
+        }
+        
+        // Clean text for better pronunciation
+        const cleanText = this.cleanText(text);
+        
+        if (!cleanText.trim()) {
+            console.warn('No text to speak');
+            return;
+        }
+        
+        // Create utterance
+        this.utterance = new SpeechSynthesisUtterance(cleanText);
+        
+        // Set voice and properties
+        if (this.selectedVoice) {
+            this.utterance.voice = this.selectedVoice;
+        }
+        
+        this.utterance.rate = options.rate || 0.9;
+        this.utterance.pitch = options.pitch || 1;
+        this.utterance.volume = options.volume || 0.8;
+        
+        // Event handlers
+        this.utterance.onstart = () => {
+            this.isPlaying = true;
+            this.isPaused = false;
+            this.onStart();
+        };
+        
+        this.utterance.onend = () => {
+            this.isPlaying = false;
+            this.isPaused = false;
+            this.onEnd();
+        };
+        
+        this.utterance.onerror = (event) => {
+            console.error('Speech synthesis error:', event.error);
+            this.isPlaying = false;
+            this.isPaused = false;
+            this.onError(event.error);
+        };
+        
+        this.utterance.onpause = () => {
+            this.isPaused = true;
+            this.onPause();
+        };
+        
+        this.utterance.onresume = () => {
+            this.isPaused = false;
+            this.onResume();
+        };
+        
+        // Start speaking
+        this.synth.speak(this.utterance);
+    }
+    
+    pause() {
+        if (this.isPlaying && !this.isPaused) {
+            this.synth.pause();
+        }
+    }
+    
+    resume() {
+        if (this.isPlaying && this.isPaused) {
+            this.synth.resume();
+        }
+    }
+    
+    stop() {
+        this.synth.cancel();
+        this.isPlaying = false;
+        this.isPaused = false;
+    }
+    
+    cleanText(text) {
+        return text
+            // Remove HTML tags
+            .replace(/<[^>]*>/g, '')
+            // Remove extra whitespace
+            .replace(/\s+/g, ' ')
+            // Remove special characters that might cause issues
+            .replace(/[^\w\s\u00C0-\u024F\u1E00-\u1EFF.,!?;:()]/g, '')
+            // Trim
+            .trim();
+    }
+    
+    // Event callbacks (can be overridden)
+    onStart() {
+        console.log('Speech started');
+    }
+    
+    onEnd() {
+        console.log('Speech ended');
+    }
+    
+    onPause() {
+        console.log('Speech paused');
+    }
+    
+    onResume() {
+        console.log('Speech resumed');
+    }
+    
+    onError(error) {
+        console.error('Speech error:', error);
+    }
+    
+    // Get available voices for UI
+    getVoices() {
+        return this.voices;
+    }
+    
+    // Set voice by name or index
+    setVoice(voiceNameOrIndex) {
+        if (typeof voiceNameOrIndex === 'number') {
+            this.selectedVoice = this.voices[voiceNameOrIndex];
+        } else {
+            this.selectedVoice = this.voices.find(voice => 
+                voice.name === voiceNameOrIndex
+            );
+        }
+    }
+}
+
+// Global TTS instance
+window.tts = new TextToSpeech();
+
+// TTS UI Controller
+class TTSController {
+    constructor(ttsInstance) {
+        this.tts = ttsInstance;
+        this.button = null;
+        this.progressBar = null;
+        this.init();
+    }
+    
+    init() {
+        // Override TTS events
+        this.tts.onStart = () => this.updateUI('playing');
+        this.tts.onEnd = () => this.updateUI('stopped');
+        this.tts.onPause = () => this.updateUI('paused');
+        this.tts.onResume = () => this.updateUI('playing');
+        this.tts.onError = () => this.updateUI('error');
+    }
+    
+    createButton(targetSelector) {
+        const target = document.querySelector(targetSelector);
+        if (!target) return;
+        
+        // Create TTS button
+        const ttsContainer = document.createElement('div');
+        ttsContainer.className = 'tts-container mt-3 p-3 bg-light rounded';
+        ttsContainer.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <button id="tts-btn" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-play"></i> Đọc bài
+                    </button>
+                    <div class="tts-controls" style="display: none;">
+                        <button id="tts-pause" class="btn btn-outline-warning btn-sm me-1">
+                            <i class="fas fa-pause"></i>
+                        </button>
+                        <button id="tts-stop" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-stop"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="tts-info">
+                    <small class="text-muted">
+                        <i class="fas fa-volume-up"></i> Nghe tin tức bằng giọng nói
+                    </small>
+                </div>
+            </div>
+            <div class="tts-progress mt-2" style="display: none;">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%"></div>
+                </div>
+            </div>
+        `;
+        
+        target.appendChild(ttsContainer);
+        
+        // Bind events
+        this.bindEvents();
+    }
+    
+    bindEvents() {
+        const ttsBtn = document.getElementById('tts-btn');
+        const pauseBtn = document.getElementById('tts-pause');
+        const stopBtn = document.getElementById('tts-stop');
+        
+        if (ttsBtn) {
+            ttsBtn.addEventListener('click', () => this.handlePlay());
+        }
+        
+        if (pauseBtn) {
+            pauseBtn.addEventListener('click', () => this.handlePause());
+        }
+        
+        if (stopBtn) {
+            stopBtn.addEventListener('click', () => this.handleStop());
+        }
+    }
+    
+    handlePlay() {
+        if (this.tts.isPaused) {
+            this.tts.resume();
+        } else {
+            // Get article content
+            const content = this.getArticleContent();
+            if (content) {
+                this.tts.speak(content);
+            } else {
+                alert('Không tìm thấy nội dung để đọc!');
+            }
+        }
+    }
+    
+    handlePause() {
+        if (this.tts.isPlaying && !this.tts.isPaused) {
+            this.tts.pause();
+        } else if (this.tts.isPaused) {
+            this.tts.resume();
+        }
+    }
+    
+    handleStop() {
+        this.tts.stop();
+    }
+    
+    getArticleContent() {
+        // Try different selectors for article content
+        const selectors = [
+            '.news-content',
+            '.article-content', 
+            '.content',
+            '[class*="content"]',
+            'main p',
+            '.card-body p'
+        ];
+        
+        for (const selector of selectors) {
+            const elements = document.querySelectorAll(selector);
+            if (elements.length > 0) {
+                return Array.from(elements)
+                    .map(el => el.textContent)
+                    .join(' ');
+            }
+        }
+        
+        // Fallback: get all paragraph text
+        const paragraphs = document.querySelectorAll('p');
+        return Array.from(paragraphs)
+            .map(p => p.textContent)
+            .join(' ');
+    }
+    
+    updateUI(state) {
+        const ttsBtn = document.getElementById('tts-btn');
+        const controls = document.querySelector('.tts-controls');
+        const progress = document.querySelector('.tts-progress');
+        const pauseBtn = document.getElementById('tts-pause');
+        
+        if (!ttsBtn) return;
+        
+        switch (state) {
+            case 'playing':
+                ttsBtn.innerHTML = '<i class="fas fa-volume-up"></i> Đang đọc...';
+                ttsBtn.disabled = true;
+                if (controls) controls.style.display = 'block';
+                if (progress) progress.style.display = 'block';
+                if (pauseBtn) pauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                break;
+                
+            case 'paused':
+                ttsBtn.innerHTML = '<i class="fas fa-pause"></i> Đã tạm dừng';
+                if (pauseBtn) pauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                break;
+                
+            case 'stopped':
+            case 'error':
+                ttsBtn.innerHTML = '<i class="fas fa-play"></i> Đọc bài';
+                ttsBtn.disabled = false;
+                if (controls) controls.style.display = 'none';
+                if (progress) progress.style.display = 'none';
+                break;
+        }
+    }
+}
+
+// Initialize TTS Controller when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    // Only initialize on news detail pages
+    if (window.location.pathname.includes('news-detail')) {
+        window.ttsController = new TTSController(window.tts);
+        // Create TTS button after article content
+        setTimeout(() => {
+            window.ttsController.createButton('.container');
+        }, 500);
+    }
+});

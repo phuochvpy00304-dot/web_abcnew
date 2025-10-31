@@ -1,0 +1,218 @@
+package com.abcnews.controller.admin;
+
+import java.io.IOException;
+import java.util.List;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import com.abcnews.dao.NewsDAO;
+import com.abcnews.dao.CategoryDAO;
+import com.abcnews.model.User;
+import com.abcnews.model.News;
+
+@WebServlet("/admin/news/*")
+public class AdminNewsController extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+    
+    private NewsDAO newsDAO;
+    private CategoryDAO categoryDAO;
+    
+    @Override
+    public void init() throws ServletException {
+        newsDAO = new NewsDAO();
+        categoryDAO = new CategoryDAO();
+    }
+    
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
+        
+        HttpSession session = request.getSession();
+        User user = (User) session.getAttribute("user");
+        
+        if (user == null || user.getRole() != User.UserRole.ADMIN) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        
+        String pathInfo = request.getPathInfo();
+        
+        try {
+            if (pathInfo == null || pathInfo.equals("/")) {
+                showPendingNews(request, response);
+            } else if (pathInfo.equals("/all")) {
+                showAllNews(request, response);
+            } else if (pathInfo.equals("/approve")) {
+                approveNews(request, response, user);
+            } else if (pathInfo.equals("/reject")) {
+                showRejectForm(request, response);
+            } else if (pathInfo.equals("/process-reject")) {
+                processRejectNews(request, response, user);
+            } else if (pathInfo.equals("/delete")) {
+                deleteNews(request, response);
+            } else {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Lỗi xử lý: " + e.getMessage());
+        }
+    }
+    
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
+        
+        HttpSession session = request.getSession();
+        User user = (User) session.getAttribute("user");
+        
+        if (user == null || user.getRole() != User.UserRole.ADMIN) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        
+        String pathInfo = request.getPathInfo();
+        
+        if ("/process-reject".equals(pathInfo)) {
+            processRejectNews(request, response, user);
+        } else {
+            doGet(request, response);
+        }
+    }
+    
+    private void showPendingNews(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        List<News> pendingNews = newsDAO.getPendingNews();
+        
+        request.setAttribute("newsList", pendingNews);
+        request.setAttribute("pageTitle", "Tin chờ duyệt - Admin");
+        request.setAttribute("viewType", "pending");
+        
+        request.getRequestDispatcher("/WEB-INF/views/admin/news-approval.jsp").forward(request, response);
+    }
+    
+    private void showAllNews(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        String statusFilter = request.getParameter("status");
+        List<News> newsList;
+        
+        if (statusFilter != null && !statusFilter.isEmpty()) {
+            // Lọc theo trạng thái (có thể implement sau)
+            newsList = newsDAO.getAllNews();
+        } else {
+            newsList = newsDAO.getAllNews();
+        }
+        
+        request.setAttribute("newsList", newsList);
+        request.setAttribute("statusFilter", statusFilter);
+        request.setAttribute("pageTitle", "Tất cả tin tức - Admin");
+        request.setAttribute("viewType", "all");
+        
+        request.getRequestDispatcher("/WEB-INF/views/admin/news-management.jsp").forward(request, response);
+    }
+    
+    private void approveNews(HttpServletRequest request, HttpServletResponse response, User admin) 
+            throws ServletException, IOException {
+        String newsIdParam = request.getParameter("id");
+        
+        if (newsIdParam != null) {
+            try {
+                int newsId = Integer.parseInt(newsIdParam);
+                boolean success = newsDAO.approveNews(newsId, admin.getUserId());
+                
+                if (success) {
+                    request.getSession().setAttribute("success", "Đã duyệt tin tức thành công!");
+                } else {
+                    request.getSession().setAttribute("error", "Có lỗi xảy ra khi duyệt tin tức!");
+                }
+            } catch (NumberFormatException e) {
+                request.getSession().setAttribute("error", "ID tin tức không hợp lệ!");
+            }
+        }
+        
+        response.sendRedirect(request.getContextPath() + "/admin/news");
+    }
+    
+    private void showRejectForm(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        String newsIdParam = request.getParameter("id");
+        
+        if (newsIdParam != null) {
+            try {
+                int newsId = Integer.parseInt(newsIdParam);
+                News news = newsDAO.getNewsById(newsId);
+                
+                if (news != null && news.isPending()) {
+                    request.setAttribute("news", news);
+                    request.setAttribute("pageTitle", "Từ chối tin tức - Admin");
+                    request.getRequestDispatcher("/WEB-INF/views/admin/reject-news.jsp").forward(request, response);
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                // Invalid ID
+            }
+        }
+        
+        response.sendRedirect(request.getContextPath() + "/admin/news");
+    }
+    
+    private void processRejectNews(HttpServletRequest request, HttpServletResponse response, User admin) 
+            throws ServletException, IOException {
+        String newsIdParam = request.getParameter("newsId");
+        String reason = request.getParameter("reason");
+        
+        if (newsIdParam != null && reason != null && !reason.trim().isEmpty()) {
+            try {
+                int newsId = Integer.parseInt(newsIdParam);
+                boolean success = newsDAO.rejectNews(newsId, admin.getUserId(), reason.trim());
+                
+                if (success) {
+                    request.getSession().setAttribute("success", "Đã từ chối tin tức!");
+                } else {
+                    request.getSession().setAttribute("error", "Có lỗi xảy ra khi từ chối tin tức!");
+                }
+            } catch (NumberFormatException e) {
+                request.getSession().setAttribute("error", "ID tin tức không hợp lệ!");
+            }
+        } else {
+            request.getSession().setAttribute("error", "Vui lòng nhập lý do từ chối!");
+        }
+        
+        response.sendRedirect(request.getContextPath() + "/admin/news");
+    }
+    
+    private void deleteNews(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        String newsIdParam = request.getParameter("id");
+        
+        if (newsIdParam != null) {
+            try {
+                int newsId = Integer.parseInt(newsIdParam);
+                boolean success = newsDAO.deleteNews(newsId);
+                
+                if (success) {
+                    request.getSession().setAttribute("success", "Xóa tin tức thành công!");
+                } else {
+                    request.getSession().setAttribute("error", "Có lỗi xảy ra khi xóa tin tức!");
+                }
+            } catch (NumberFormatException e) {
+                request.getSession().setAttribute("error", "ID tin tức không hợp lệ!");
+            }
+        }
+        
+        response.sendRedirect(request.getContextPath() + "/admin/news/all");
+    }
+}

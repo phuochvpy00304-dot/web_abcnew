@@ -1,0 +1,160 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.sql.*" %>
+<%@ page import="com.abcnews.dao.DatabaseConnection" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Fix - ABC News</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Simple Fix for Reader 500 Errors</h1>
+    
+    <%
+    String action = request.getParameter("fix");
+    
+    if ("now".equals(action)) {
+        out.println("<h2>Running Fix...</h2>");
+        
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            
+            // 1. Create categories if not exist
+            String catCheck = "SELECT COUNT(*) FROM categories WHERE active = 1";
+            int catCount = 0;
+            try (PreparedStatement stmt = conn.prepareStatement(catCheck);
+                 ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    catCount = rs.getInt(1);
+                }
+            }
+            
+            if (catCount == 0) {
+                String catSql = "INSERT INTO categories (category_name, description, created_at, active) VALUES " +
+                               "('Thời sự', 'Tin tức thời sự', GETDATE(), 1), " +
+                               "('Thế giới', 'Tin tức quốc tế', GETDATE(), 1), " +
+                               "('Kinh tế', 'Tin tức kinh tế', GETDATE(), 1), " +
+                               "('Thể thao', 'Tin tức thể thao', GETDATE(), 1), " +
+                               "('Công nghệ', 'Tin tức công nghệ', GETDATE(), 1)";
+                try (PreparedStatement stmt = conn.prepareStatement(catSql)) {
+                    stmt.executeUpdate();
+                    out.println("<p class='success'>✓ Created 5 categories</p>");
+                }
+            } else {
+                out.println("<p class='success'>✓ Categories exist (" + catCount + ")</p>");
+            }
+            
+            // 2. Create user if not exist
+            String userCheck = "SELECT COUNT(*) FROM users WHERE role IN ('ADMIN', 'REPORTER')";
+            int userCount = 0;
+            try (PreparedStatement stmt = conn.prepareStatement(userCheck);
+                 ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    userCount = rs.getInt(1);
+                }
+            }
+            
+            if (userCount == 0) {
+                String userSql = "INSERT INTO users (username, password, email, full_name, role, active, created_at) " +
+                               "VALUES ('admin', 'admin123', 'admin@abcnews.com', 'Admin User', 'ADMIN', 1, GETDATE())";
+                try (PreparedStatement stmt = conn.prepareStatement(userSql)) {
+                    stmt.executeUpdate();
+                    out.println("<p class='success'>✓ Created admin user</p>");
+                }
+            } else {
+                out.println("<p class='success'>✓ User exists</p>");
+            }
+            
+            // 3. Get IDs
+            int userId = 1, catId = 1;
+            String getUserSql = "SELECT TOP 1 user_id FROM users WHERE role IN ('ADMIN', 'REPORTER')";
+            try (PreparedStatement stmt = conn.prepareStatement(getUserSql);
+                 ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    userId = rs.getInt(1);
+                }
+            }
+            
+            String getCatSql = "SELECT TOP 1 category_id FROM categories WHERE active = 1";
+            try (PreparedStatement stmt = conn.prepareStatement(getCatSql);
+                 ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    catId = rs.getInt(1);
+                }
+            }
+            
+            // 4. Create news if not enough
+            String newsCheck = "SELECT COUNT(*) FROM news WHERE status = 'APPROVED' AND published = 1";
+            int newsCount = 0;
+            try (PreparedStatement stmt = conn.prepareStatement(newsCheck);
+                 ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    newsCount = rs.getInt(1);
+                }
+            }
+            
+            if (newsCount < 5) {
+                String newsSql = "INSERT INTO news (title, content, summary, image_url, category_id, author_id, " +
+                               "created_at, updated_at, published, view_count, is_featured, status) VALUES " +
+                               "(?, ?, ?, '/images/default.jpg', ?, ?, GETDATE(), GETDATE(), 1, ?, ?, 'APPROVED')";
+                
+                String[][] newsData = {
+                    {"Tin khẩn cấp 1", "Nội dung tin khẩn cấp 1", "Tóm tắt 1", "50", "1"},
+                    {"Tin nổi bật 1", "Nội dung tin nổi bật 1", "Tóm tắt nổi bật 1", "75", "1"},
+                    {"Tin mới nhất 1", "Nội dung tin mới 1", "Tóm tắt mới 1", "30", "0"},
+                    {"Tin phổ biến 1", "Nội dung tin phổ biến 1", "Tóm tắt phổ biến 1", "100", "0"},
+                    {"Tin thường 1", "Nội dung tin thường 1", "Tóm tắt thường 1", "25", "0"},
+                    {"Tin nổi bật 2", "Nội dung tin nổi bật 2", "Tóm tắt nổi bật 2", "60", "1"},
+                    {"Tin mới 2", "Nội dung tin mới 2", "Tóm tắt mới 2", "40", "0"},
+                    {"Tin hot", "Nội dung tin hot", "Tóm tắt hot", "80", "0"}
+                };
+                
+                try (PreparedStatement stmt = conn.prepareStatement(newsSql)) {
+                    for (String[] news : newsData) {
+                        stmt.setString(1, news[0]);
+                        stmt.setString(2, news[1]);
+                        stmt.setString(3, news[2]);
+                        stmt.setInt(4, catId);
+                        stmt.setInt(5, userId);
+                        stmt.setInt(6, Integer.parseInt(news[3]));
+                        stmt.setBoolean(7, "1".equals(news[4]));
+                        stmt.executeUpdate();
+                    }
+                }
+                out.println("<p class='success'>✓ Created " + newsData.length + " news articles</p>");
+            } else {
+                out.println("<p class='success'>✓ News exist (" + newsCount + ")</p>");
+            }
+            
+            out.println("<h3 class='success'>🎉 Fix completed!</h3>");
+            out.println("<p>Test these pages now:</p>");
+            out.println("<ul>");
+            out.println("<li><a href='" + request.getContextPath() + "/reader/latest' target='_blank'>Latest News</a></li>");
+            out.println("<li><a href='" + request.getContextPath() + "/reader/featured' target='_blank'>Featured News</a></li>");
+            out.println("<li><a href='" + request.getContextPath() + "/reader/popular' target='_blank'>Popular News</a></li>");
+            out.println("<li><a href='" + request.getContextPath() + "/reader/category?id=" + catId + "' target='_blank'>Category News</a></li>");
+            out.println("</ul>");
+            
+        } catch (Exception e) {
+            out.println("<p class='error'>Error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+    } else {
+    %>
+    
+    <p>This will fix the 500 errors on reader pages by creating necessary data.</p>
+    <p><a href="?fix=now" style="background: red; color: white; padding: 10px 20px; text-decoration: none;">🚨 FIX NOW</a></p>
+    
+    <%
+    }
+    %>
+    
+    <hr>
+    <p><a href="<%= request.getContextPath() %>/">← Back to Home</a></p>
+</body>
+</html>

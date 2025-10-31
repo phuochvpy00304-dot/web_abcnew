@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+         https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+    
+    <display-name>ABC News System</display-name>
+    <description>Hệ thống báo tin tức ABC News hoàn chỉnh</description>
+    
+    <!-- Welcome Files -->
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+    
+    <!-- UTF-8 Character Encoding Filter -->
+    <filter>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <filter-class>com.abcnews.filter.CharacterEncodingFilter</filter-class>
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+        <init-param>
+            <param-name>forceEncoding</param-name>
+            <param-value>true</param-value>
+        </init-param>
+    </filter>
+    
+    <filter-mapping>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    
+    <!-- Authentication Filter -->
+    <filter>
+        <filter-name>AuthenticationFilter</filter-name>
+        <filter-class>com.abcnews.filter.AuthenticationFilter</filter-class>
+    </filter>
+    
+    <filter-mapping>
+        <filter-name>AuthenticationFilter</filter-name>
+        <url-pattern>/admin/*</url-pattern>
+    </filter-mapping>
+    
+    <filter-mapping>
+        <filter-name>AuthenticationFilter</filter-name>
+        <url-pattern>/reporter/*</url-pattern>
+    </filter-mapping>
+    
+    <!-- Session Configuration -->
+    <session-config>
+        <session-timeout>60</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+            <secure>false</secure>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+    
+    <!-- Error Pages -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/error/404.jsp</location>
+    </error-page>
+    
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/error/500.jsp</location>
+    </error-page>
+    
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/views/error/403.jsp</location>
+    </error-page>
+    
+    <!-- MIME Type Mappings for UTF-8 -->
+    <mime-mapping>
+        <extension>html</extension>
+        <mime-type>text/html; charset=UTF-8</mime-type>
+    </mime-mapping>
+    
+    <mime-mapping>
+        <extension>jsp</extension>
+        <mime-type>text/html; charset=UTF-8</mime-type>
+    </mime-mapping>
+    
+    <mime-mapping>
+        <extension>css</extension>
+        <mime-type>text/css; charset=UTF-8</mime-type>
+    </mime-mapping>
+    
+    <mime-mapping>
+        <extension>js</extension>
+        <mime-type>application/javascript; charset=UTF-8</mime-type>
+    </mime-mapping>
+    
+    <!-- Context Parameters -->
+    <context-param>
+        <param-name>defaultEncoding</param-name>
+        <param-value>UTF-8</param-value>
+    </context-param>
+    
+    <context-param>
+        <param-name>appName</param-name>
+        <param-value>ABC News System</param-value>
+    </context-param>
+    
+    <context-param>
+        <param-name>appVersion</param-name>
+        <param-value>1.0.0</param-value>
+    </context-param>
+    
+    <!-- File Upload Configuration -->
+    <context-param>
+        <param-name>maxFileSize</param-name>
+        <param-value>10485760</param-value> <!-- 10MB -->
+    </context-param>
+    
+    <context-param>
+        <param-name>maxRequestSize</param-name>
+        <param-value>52428800</param-value> <!-- 50MB -->
+    </context-param>
+    
+    <context-param>
+        <param-name>uploadPath</param-name>
+        <param-value>/uploads</param-value>
+    </context-param>
+</web-app>

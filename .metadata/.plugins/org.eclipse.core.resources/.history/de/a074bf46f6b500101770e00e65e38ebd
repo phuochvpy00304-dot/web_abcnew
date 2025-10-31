@@ -1,0 +1,121 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Fix Reader 500 Errors - ABC News</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .error { color: #dc3545; }
+        .success { color: #28a745; }
+        .info { color: #17a2b8; }
+        .warning { color: #ffc107; }
+        .btn { padding: 12px 24px; margin: 5px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-warning { background: #ffc107; color: black; }
+        .btn-info { background: #17a2b8; color: white; }
+        h1 { color: #dc3545; }
+        h2 { color: #495057; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; }
+        .status { padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .status.error { background: #f8d7da; border: 1px solid #f5c6cb; }
+        .status.success { background: #d4edda; border: 1px solid #c3e6cb; }
+        .status.warning { background: #fff3cd; border: 1px solid #ffeaa7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 Fix Reader 500 Errors</h1>
+        
+        <div class="status error">
+            <h3>❌ Problem Detected</h3>
+            <p>The following reader pages are returning 500 errors:</p>
+            <ul>
+                <li>/reader/popular - Tin xem nhiều nhất</li>
+                <li>/reader/featured - Tin nổi bật</li>
+                <li>/reader/latest - Tin mới nhất</li>
+                <li>/reader/category - Các trang thể loại</li>
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h2>🚨 Quick Emergency Fix</h2>
+            <p>If you need to fix the problem <strong>immediately</strong> without investigation:</p>
+            <p class="warning">⚠️ This will add data to your database!</p>
+            <a href="emergency-fix.jsp" class="btn btn-danger">🚨 EMERGENCY FIX NOW</a>
+        </div>
+        
+        <div class="card">
+            <h2>🔍 Investigate First (Recommended)</h2>
+            <p>Debug the issue to understand what's causing the 500 errors:</p>
+            <a href="debug-reader-errors.jsp" class="btn btn-info">🔍 Debug Reader Errors</a>
+            <p class="info">This will show you exactly what's wrong without making changes.</p>
+        </div>
+        
+        <div class="card">
+            <h2>🔧 Gentle Fix</h2>
+            <p>Fix the data issues step by step with explanations:</p>
+            <a href="quick-fix-reader-data.jsp" class="btn btn-warning">🔧 Quick Fix Reader Data</a>
+            <p class="info">This will guide you through fixing the data issues.</p>
+        </div>
+        
+        <div class="card">
+            <h2>🧪 Test & Verify</h2>
+            <p>Test the reader links and see which ones are working:</p>
+            <a href="test-reader-links.jsp" class="btn btn-primary">🧪 Test Reader Links</a>
+            <p class="info">This will test all reader URLs and show their status.</p>
+        </div>
+        
+        <div class="card">
+            <h2>📋 Common Causes & Solutions</h2>
+            <div class="status warning">
+                <h4>Most likely causes:</h4>
+                <ol>
+                    <li><strong>No published news:</strong> Database has no news with status='APPROVED' and published=1</li>
+                    <li><strong>Missing categories:</strong> No active categories in database</li>
+                    <li><strong>Database connection issues:</strong> Cannot connect to SQL Server</li>
+                    <li><strong>Missing users:</strong> No admin/reporter users to author news</li>
+                </ol>
+            </div>
+            
+            <div class="status success">
+                <h4>Quick solutions:</h4>
+                <ul>
+                    <li>Run the emergency fix to create sample data</li>
+                    <li>Check database connection in debug page</li>
+                    <li>Ensure SQL Server is running</li>
+                    <li>Verify database schema is complete</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>🔗 Manual Testing</h2>
+            <p>After fixing, test these URLs manually:</p>
+            <ul>
+                <li><a href="<%= request.getContextPath() %>/reader/latest" target="_blank">Latest News</a></li>
+                <li><a href="<%= request.getContextPath() %>/reader/featured" target="_blank">Featured News</a></li>
+                <li><a href="<%= request.getContextPath() %>/reader/popular" target="_blank">Popular News</a></li>
+                <li><a href="<%= request.getContextPath() %>/reader/category?id=1" target="_blank">Category 1</a></li>
+                <li><a href="<%= request.getContextPath() %>/reader/search?q=test" target="_blank">Search Test</a></li>
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h2>📚 Additional Resources</h2>
+            <ul>
+                <li><a href="setup-demo-data.jsp" class="btn btn-success">Setup Demo Data</a></li>
+                <li><a href="database-stats.jsp" class="btn btn-info">Database Statistics</a></li>
+                <li><a href="test-db.jsp" class="btn btn-primary">Test Database Connection</a></li>
+                <li><a href="debug-center.jsp" class="btn btn-warning">Debug Center</a></li>
+            </ul>
+        </div>
+        
+        <hr>
+        <p><a href="<%= request.getContextPath() %>/" class="btn btn-primary">← Back to Home</a></p>
+    </div>
+</body>
+</html>
